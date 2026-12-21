@@ -31,27 +31,55 @@
 
 <section id="detect"><h2>Spotting the failure</h2>
 <p>Without ESC feedback, the only evidence is how the drone moves. We estimate how effective each motor is: 1 means healthy, 0 means it produces nothing. A Kalman filter compares the commanded motor inputs with the measured angular and vertical accelerations, following van Schijndel et al. (2023). A statistical test then turns each motor's estimate into a probability of failure.</p>
-<h3 id="kf">The Kalman filter, step by step</h3>
-<p><b>What it estimates.</b> Each motor gets one number, its effectiveness \(k_i\): the fraction of its expected thrust it actually delivers, so motor \(i\) pushes with \(F_i=K_f\,k_i\,u_i^2\). A healthy motor has \(k_i\approx1\) and a dead one has \(k_i=0\). The state is just these four numbers, \(\mathbf x=[\hat k_1,\hat k_2,\hat k_3,\hat k_4]\).</p>
-<p><b>What it measures.</b> The roll and pitch angular accelerations and the vertical acceleration, \(\mathbf z=[\dot p,\ \dot q,\ a_z]\). Each motor sits at a different corner, so each one leaves its own signature on those three numbers. Pushing harder on motor 1 rolls the drone one way, pitches it one way and lifts it, while motor 2 does a different mix. Written out:</p>
-<div class="math">\[ \mathbf z=H(u)\,\mathbf x,\qquad H=\begin{bmatrix}-G_{p1}u_1^2 & G_{p2}u_2^2 & G_{p3}u_3^2 & -G_{p4}u_4^2\\ G_{q1}u_1^2 & -G_{q2}u_2^2 & G_{q3}u_3^2 & -G_{q4}u_4^2\\ -G_{az}u_1^2 & -G_{az}u_2^2 & -G_{az}u_3^2 & -G_{az}u_4^2\end{bmatrix} \]</div>
-<p>with \(G_{pi}=K_f b_i/I_x\), \(G_{qi}=K_f h_i/I_y\) and \(G_{az}=K_f/m\). Here \(b_i, h_i\) are the motor's lever arms, \(I_x, I_y\) the moments of inertia and \(m\) the mass. We measured all of these on our own drone. Each column of \(H\) is one motor's signature, scaled by how hard that motor is being commanded right now.</p>
-<p><b>The intuition.</b> The filter keeps asking: given what we commanded, what accelerations should we see if every motor were healthy? When a motor dies, the measured accelerations are missing that motor's signature. The mismatch points along that motor's column of \(H\), so the filter lowers that motor's \(\hat k_i\) and leaves the others alone.</p>
-<p><b>Predict.</b> Motor health doesn't change by itself, so the prediction keeps the estimate as it is and only grows the uncertainty:</p>
-<div class="math">\[ \mathbf x_{k|k-1}=\mathbf x_{k-1},\qquad P_{k|k-1}=P_{k-1}+Q \]</div>
-<p>\(Q\) says how fast we believe a motor's health could change. A larger \(Q\) makes the filter react faster to a failure, but it also lets more noise through as false alarms.</p>
-<p><b>Correct.</b> Compare the measured accelerations with the predicted ones and move the estimate by the Kalman gain:</p>
-<div class="math">\[ \mathbf y=\mathbf z_k-H_k\mathbf x_{k-1},\quad S=R+H_kP_{k|k-1}H_k^\top,\quad K=P_{k|k-1}H_k^\top S^{-1} \]
-\[ \mathbf x_k=\mathbf x_{k-1}+K\mathbf y,\qquad P_k=(I-KH_k)P_{k|k-1} \]</div>
-<p>\(R\) is how noisy we think the accelerations are. The gain \(K\) balances the two: trust the measurement more when \(R\) is small, and trust the current estimate more when \(P\) is small.</p>
-<p class="note"><b>Why no linearisation is needed.</b> The measurements are <i>linear</i> in the unknowns \(k_i\). \(H\) changes every step with the motor commands, but for a given step it is just a matrix of numbers. So this is a plain Kalman filter with a time-varying \(H\), and none of the Jacobians an EKF needs. Our first attempt used a two-stage filter built on a linearised 12-state model of the whole drone. It worked in hover but failed once the drone was already tilted or turning, because the linearisation no longer held. The 4-state filter avoids that problem and is far cheaper to run.</p>
+<h3 id="kf">The Kalman filter, written for this drone</h3>
+<p>The drone is a quad-X with PX4's motor numbering: <b>1</b> front-right, <b>2</b> rear-left, <b>3</b> front-left, <b>4</b> rear-right. Motors 1 and 2 spin one way and 3 and 4 the other. Everything below uses that layout. Axes are PX4's body frame: \(x\) forward, \(y\) right, \(z\) down.</p>
+
+<p><b>State: one health number per motor.</b></p>
+<div class="math">\[ \mathbf x=\begin{bmatrix}k_1\\k_2\\k_3\\k_4\end{bmatrix}\in\mathbb R^{4},\qquad F_i=K_f\,k_i\,u_i^2 \]</div>
+<p>\(u_i\) is the command PX4 sends to motor \(i\), normalised to 0–1, and \(F_i\) the thrust it actually makes. A healthy motor delivers what it's told (\(k_i\approx1\)); a dead one delivers nothing (\(k_i=0\)).</p>
+
+<p><b>Measurement: three accelerations the IMU already gives.</b></p>
+<div class="math">\[ \mathbf z=\begin{bmatrix}\dot p\\ \dot q\\ a_z\end{bmatrix}\in\mathbb R^{3} \]</div>
+<ul><li>\(\dot p,\dot q\): roll and pitch angular acceleration, from the rate of change of the gyro rates in PX4's <code>vehicle_angular_velocity</code>, low-pass filtered with \(\alpha=0.01\).</li>
+<li>\(a_z\): vertical acceleration from PX4's own state estimate (<code>vehicle_local_position</code>).</li></ul>
+<p>Yaw acceleration is left out on purpose: after a failure the drone spins, and yaw isn't a reliable signal.</p>
+
+<p><b>Model: how each motor moves the drone.</b> Roll comes from left/right thrust imbalance, pitch from front/back, and every motor lifts. Using the physics \(\dot p=\tau_x/I_x\), \(\dot q=\tau_y/I_y\), \(a_z=-\sum F_i/m\):</p>
+<div class="math">\[ \underbrace{\begin{bmatrix}\dot p\\ \dot q\\ a_z\end{bmatrix}}_{\mathbf z\ (3\times1)}=\underbrace{\begin{bmatrix}-G_{p1}u_1^2 & +G_{p2}u_2^2 & +G_{p3}u_3^2 & -G_{p4}u_4^2\\ +G_{q1}u_1^2 & -G_{q2}u_2^2 & +G_{q3}u_3^2 & -G_{q4}u_4^2\\ -G_{az}u_1^2 & -G_{az}u_2^2 & -G_{az}u_3^2 & -G_{az}u_4^2\end{bmatrix}}_{H_k\ (3\times4)}\underbrace{\begin{bmatrix}k_1\\k_2\\k_3\\k_4\end{bmatrix}}_{\mathbf x\ (4\times1)} \]</div>
+<p>with \(G_{pi}=K_f\,(\text{arm}_i)/I_x\), \(G_{qi}=K_f\,(\text{arm}_i)/I_y\) and \(G_{az}=K_f/m\), all from our measured mass, arm lengths and inertias. The signs come straight from the layout. The right-side motors (1, 4) roll the drone left, so they get a minus in the roll row. The front motors (1, 3) pitch the nose up, so they get a plus in the pitch row. Every motor pushes up, which is \(-z\), so the whole bottom row is negative.</p>
+
+<p><b>Why this can tell the motors apart.</b> Suppose motor \(i\) suddenly loses some effectiveness. The measured accelerations shift by minus that motor's column of \(H\). Because each motor sits in a different corner, the shift has a different sign pattern for each one:</p>
+<table><thead><tr><th>Motor that dies</th><th>Roll accel. \(\dot p\)</th><th>Pitch accel. \(\dot q\)</th><th>Vertical \(a_z\)</th><th>What you'd see</th></tr></thead><tbody>
+<tr><td>1, front-right</td><td>+</td><td>−</td><td>+</td><td>rolls right, nose drops, sinks</td></tr>
+<tr><td>2, rear-left</td><td>−</td><td>+</td><td>+</td><td>rolls left, tail drops, sinks</td></tr>
+<tr><td>3, front-left</td><td>−</td><td>−</td><td>+</td><td>rolls left, nose drops, sinks</td></tr>
+<tr><td>4, rear-right</td><td>+</td><td>+</td><td>+</td><td>rolls right, tail drops, sinks</td></tr></tbody></table>
+<p>The vertical channel says "lift was lost", and the roll and pitch signs say which corner lost it. The filter does this matching continuously and in proportion, rather than by looking up signs.</p>
+
+<p><b>Step 1: predict.</b> Nothing in the physics makes a motor's health change by itself, so the estimate is carried forward unchanged and only its uncertainty grows:</p>
+<div class="math">\[ \hat{\mathbf x}_{k|k-1}=\hat{\mathbf x}_{k-1},\qquad \underbrace{P_{k|k-1}}_{4\times4}=P_{k-1}+\underbrace{Q}_{4\times4} \]</div>
+<p>\(Q\) is how quickly we allow a motor's health to change. A larger \(Q\) gives faster detection but more false alarms.</p>
+
+<p><b>Step 2: compare with the IMU.</b> Build \(H_k\) from this instant's motor commands, then predict what the IMU should read if the current health estimates were right:</p>
+<div class="math">\[ \underbrace{\mathbf y_k}_{3\times1}=\mathbf z_k-H_k\hat{\mathbf x}_{k|k-1}=\begin{bmatrix}\dot p_{\text{meas}}-\dot p_{\text{pred}}\\ \dot q_{\text{meas}}-\dot q_{\text{pred}}\\ a_{z,\text{meas}}-a_{z,\text{pred}}\end{bmatrix} \]</div>
+<p>In steady hover the residual is close to zero. Right after motor 1 dies it jumps to roughly \((+,-,+)\), the first row of the table above.</p>
+
+<p><b>Step 3: decide how much to believe it.</b></p>
+<div class="math">\[ \underbrace{S_k}_{3\times3}=H_kP_{k|k-1}H_k^\top+\underbrace{R}_{3\times3},\qquad \underbrace{K_k}_{4\times3}=P_{k|k-1}H_k^\top S_k^{-1} \]</div>
+<p>\(S_k\) is how big we expect the residual to be: model uncertainty plus IMU noise \(R\). The gain \(K_k\) maps a three-number surprise in the accelerations onto changes in the four motor healths. It is 4×3: one row per motor, one column per measurement.</p>
+
+<p><b>Step 4: update.</b></p>
+<div class="math">\[ \hat{\mathbf x}_k=\hat{\mathbf x}_{k|k-1}+K_k\mathbf y_k,\qquad P_k=(I_4-K_kH_k)\,P_{k|k-1} \]</div>
+<p>A \((+,-,+)\) residual lines up with motor 1's column, so it mostly pulls \(\hat k_1\) down, and \(P\) shrinks for the motors whose health the data has just confirmed. This runs on every new accelerometer sample.</p>
+
+<p class="note"><b>Why no linearisation is needed.</b> The accelerations are <i>linear</i> in the four \(k_i\). \(H_k\) changes every step with the motor commands, but at any instant it's just a 3×4 matrix of numbers. So this is a plain Kalman filter with a time-varying \(H\), with none of the Jacobians an EKF needs. Our first attempt used a two-stage filter on a linearised 12-state model of the whole drone. It worked in hover but failed once the drone was already tilted or turning, because the linearisation no longer held. The 4-state filter avoids that problem and is far cheaper to run on the flight controller.</p>
 
 <h3>From an estimate to a decision</h3>
-<p>The filter doesn't just give \(\hat k_i\). It also gives its uncertainty \(\sigma_{k_i}\), the square root of the matching diagonal entry of \(P\). Treating the estimate as Gaussian, the probability that motor \(i\) has dropped below a health threshold is</p>
+<p>The filter doesn't just give \(\hat k_i\). It also gives its uncertainty \(\sigma_{k_i}\), the square root of the matching diagonal entry of \(P\). Treating the estimate as Gaussian, the probability that motor \(i\) has dropped below a health threshold \(k_{thresh}\) (0.1 in our code) is</p>
 <div class="math">\[ P_{fail,i}=P\!\left(\hat k_i\lt k_{thresh}\right)=\tfrac12+\tfrac12\,\operatorname{erf}\!\left(\frac{k_{thresh}-\hat k_i}{\sigma_{k_i}\sqrt2}\right) \]</div>
 <p>In words, it asks how many standard deviations the estimate sits below the threshold. In steady hover every motor's \(P_{fail}\) sits near 0.5. A motor is declared failed only when two things are both true:</p>
 <ul><li>its \(P_{fail}\) passes \(P_{thresh}=0.9999\);</li>
-<li>it stays there for at least <code>min_counts</code> steps in a row, so a single noisy spike can't trigger the switch.</li></ul>
+<li>it stays there for <code>min_counts</code> samples in a row (2 in our code), so a single noisy spike can't trigger the switch.</li></ul>
 <figure class="dg"><svg viewBox="0 0 760 250" role="img" aria-label="Failure detection data flow: commanded thrust and torques give the motor inputs that build H; IMU accelerations pass through a low-pass filter to give the measurement z; the Kalman filter estimates motor effectiveness and its uncertainty; these become failure probabilities; a motor above 0.9999 for min_counts steps switches PX4 to the failure controller.">
 <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
