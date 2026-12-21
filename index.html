@@ -172,9 +172,45 @@ footer h2{color:#fff}
 footer p{max-width:60ch;color:#e8d6cf}
 footer .links{margin-top:22px}
 footer small{display:block;margin-top:40px;color:#a8928c;font-size:14px}
+
+/* phones */
+nav .menu{display:none}
+@media(max-width:760px){
+ nav .menu{display:flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:44px;height:44px;padding:0 11px;background:none;border:0;border-radius:8px;cursor:pointer}
+ nav .menu span{display:block;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+ nav.open .menu span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ nav.open .menu span:nth-child(2){opacity:0}
+ nav.open .menu span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ nav .menu:focus-visible{outline:3px solid #86c8ff}
+ nav .scroll{display:none;position:absolute;left:0;right:0;top:56px;flex-direction:column;gap:0;margin:0;padding:6px max(5vw,16px) 14px;background:var(--night);box-shadow:0 14px 30px #0006}
+ nav.open .scroll{display:flex}
+ nav .scroll a{padding:13px 4px;font-size:17px;border-bottom:1px solid #ffffff14;border-radius:0}
+ nav .scroll a:last-child{border-bottom:0}
+}
+@media(max-width:600px){
+ .card{padding:18px}
+ .thumb{margin:-6px -6px 16px}
+ .hero .lede{font-size:17px}
+ .links a{padding:0 16px;font-size:15px}
+ .aw div{grid-template-columns:44px minmax(0,1fr)}
+ /* theme matrix becomes chips + list */
+ .mx-wrap{overflow:visible;border:0;border-radius:0}
+ .mx,.mx thead,.mx tbody,.mx tfoot,.mx tr{display:block;min-width:0;width:auto}
+ .mx thead tr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+ .mx thead th{border:0}.mx thead th:first-child{display:none}
+ .mx thead th button{padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;width:auto;color:var(--ink);background:var(--card)}
+ .mx tbody tr{display:flex;flex-wrap:wrap;gap:6px;padding:12px 2px;border-bottom:1px solid var(--line)}
+ .mx tbody th{display:block;width:100%;padding:0 0 2px;white-space:normal;border:0}
+ .mx td{display:none;width:auto;border:0}
+ .mx td:has(i){display:inline-block}
+ .mx td i{display:inline-block;width:auto;height:auto;border-radius:999px;background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--sky);font:600 12px/1 inherit;font-style:normal;padding:5px 10px}
+ .mx td i::before{content:attr(data-l)}
+ .mx.on td.col{background:none}.mx.on td.col i{background:var(--rust);color:#fff}
+ .mx tfoot{display:none}
+}
 </style>
 
-<nav><div class="wrap"><b>Anushka Verma</b><div class="scroll">
+<nav id="nav"><div class="wrap"><b>Anushka Verma</b><button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button><div class="scroll" id="navlinks">
 <a href="#about">About</a><a href="#journey">Journey</a><a href="#map">Themes</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#awards">Awards</a><a href="#life">Beyond the lab</a><a href="#contact">Contact</a></div></div></nav>
 
 <header class="hero band"><div class="wrap">
@@ -459,6 +495,12 @@ function iceSim(cv){
 }
 document.querySelectorAll('canvas.icesim').forEach(iceSim);
 
+
+{const n=document.getElementById('nav'),b=n.querySelector('.menu');
+b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+n.querySelectorAll('.scroll a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');b.setAttribute('aria-expanded',false)}));
+const L=[...document.querySelectorAll('.mx thead button')].map(x=>x.textContent);
+document.querySelectorAll('.mx td i').forEach(i=>{i.dataset.l=L[+i.parentElement.dataset.c]||''});}
 </script>
 
 </body></html>
