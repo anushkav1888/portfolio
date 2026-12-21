@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fault-tolerant quadrotor control after motor failure · Anushka Verma</title>
+<meta name="claude:search" content="Project page on fault-tolerant quadrotor control after a single motor failure for the Inter-IIT Tech Meet 13.0 ideaForge problem, covering the problem statement, failure detection, a PA plus NDI control law and PX4 SITL testing and hardware detection tests.">
 <meta name="description" content="Detecting a motor failure mid-flight and landing a standard quadrotor safely on its remaining three motors, built into the PX4 autopilot using only the standard onboard sensors.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
+<style>.dg>svg{display:block;width:100%;height:auto;color:var(--ink)}.dg>svg text{font-family:"Source Sans 3",sans-serif}.dg>svg text:not([fill]):not([style]){fill:currentColor}.dg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}@media(max-width:600px){.dg{overflow-x:auto}.dg>svg{min-width:560px}}</style>
 </head><body>
 <nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
 <header class="phero band"><div class="wrap grid">
@@ -13,7 +16,7 @@
  <figure style="background:#fff"><img src="../assets/fault-tolerant/hardware-drone.jpg" alt="The team's test quadrotor seen from above"></figure>
 </div></header>
 <section class="band"><div class="wrap stats"><div><strong>160 ms</strong><span>to detect a cut motor from hover</span></div><div><strong>&lt; 250 ms</strong><span>even when already tilted or turning</span></div><div><strong>≈0.5 m/s</strong><span>touchdown on three motors (sim)</span></div><div><strong>2nd</strong><span>place, representing IIT Bombay</span></div></div></section>
-<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#why">Why it's hard</a><a href="#detect">Spotting the failure</a><a href="#control">Flying on three motors</a><a href="#px4">Fitting it into PX4</a><a href="#results">Results</a><a href="#open">Limits and next steps</a><a href="#mine">Team and my part</a></aside><div class="prose">
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#why">Why it's hard</a><a href="#detect">Spotting the failure</a><a href="#kf" style="padding-left:14px;font-size:.92em">The Kalman filter</a><a href="#control">Flying on three motors</a><a href="#px4">Fitting it into PX4</a><a href="#results">Results</a><a href="#open">Limits and next steps</a><a href="#mine">Team and my part</a></aside><div class="prose">
 
 <section id="problem"><h2>The problem</h2>
 <p>A standard quadrotor can't survive losing a motor. It flips and falls, which is dangerous over people. ideaForge's problem for Inter-IIT Tech Meet 13.0 asked teams to make an ordinary quadrotor recover after one motor fails, within these constraints:</p>
@@ -28,13 +31,71 @@
 
 <section id="detect"><h2>Spotting the failure</h2>
 <p>Without ESC feedback, the only evidence is how the drone moves. We estimate how effective each motor is: 1 means healthy, 0 means it produces nothing. A Kalman filter compares the commanded motor inputs with the measured angular and vertical accelerations, following van Schijndel et al. (2023). A statistical test then turns each motor's estimate into a probability of failure.</p>
-<ul>
-<li>A motor is declared failed when its probability passes 0.9999 and stays there for a minimum number of steps, which keeps one noisy sample from triggering a false alarm.</li>
-<li>Real sensor data was much noisier than simulation, so we low-pass filter the accelerations before they enter the filter. The noise covariances were tuned offline in MATLAB on logged flights from our drone, then used onboard.</li>
-<li>An earlier version (a two-stage filter over the full 12-state model) worked in hover but broke down when the drone was already tilted or turning. The final filter has only 4 states and needs no linearisation.</li>
-</ul>
+<h3 id="kf">The Kalman filter, step by step</h3>
+<p><b>What it estimates.</b> Each motor gets one number, its effectiveness \(k_i\): the fraction of its expected thrust it actually delivers, so motor \(i\) pushes with \(F_i=K_f\,k_i\,u_i^2\). A healthy motor has \(k_i\approx1\) and a dead one has \(k_i=0\). The state is just these four numbers, \(\mathbf x=[\hat k_1,\hat k_2,\hat k_3,\hat k_4]\).</p>
+<p><b>What it measures.</b> The roll and pitch angular accelerations and the vertical acceleration, \(\mathbf z=[\dot p,\ \dot q,\ a_z]\). Each motor sits at a different corner, so each one leaves its own signature on those three numbers. Pushing harder on motor 1 rolls the drone one way, pitches it one way and lifts it, while motor 2 does a different mix. Written out:</p>
+<div class="math">\[ \mathbf z=H(u)\,\mathbf x,\qquad H=\begin{bmatrix}-G_{p1}u_1^2 & G_{p2}u_2^2 & G_{p3}u_3^2 & -G_{p4}u_4^2\\ G_{q1}u_1^2 & -G_{q2}u_2^2 & G_{q3}u_3^2 & -G_{q4}u_4^2\\ -G_{az}u_1^2 & -G_{az}u_2^2 & -G_{az}u_3^2 & -G_{az}u_4^2\end{bmatrix} \]</div>
+<p>with \(G_{pi}=K_f b_i/I_x\), \(G_{qi}=K_f h_i/I_y\) and \(G_{az}=K_f/m\). Here \(b_i, h_i\) are the motor's lever arms, \(I_x, I_y\) the moments of inertia and \(m\) the mass. We measured all of these on our own drone. Each column of \(H\) is one motor's signature, scaled by how hard that motor is being commanded right now.</p>
+<p><b>The intuition.</b> The filter keeps asking: given what we commanded, what accelerations should we see if every motor were healthy? When a motor dies, the measured accelerations are missing that motor's signature. The mismatch points along that motor's column of \(H\), so the filter lowers that motor's \(\hat k_i\) and leaves the others alone.</p>
+<p><b>Predict.</b> Motor health doesn't change by itself, so the prediction keeps the estimate as it is and only grows the uncertainty:</p>
+<div class="math">\[ \mathbf x_{k|k-1}=\mathbf x_{k-1},\qquad P_{k|k-1}=P_{k-1}+Q \]</div>
+<p>\(Q\) says how fast we believe a motor's health could change. A larger \(Q\) makes the filter react faster to a failure, but it also lets more noise through as false alarms.</p>
+<p><b>Correct.</b> Compare the measured accelerations with the predicted ones and move the estimate by the Kalman gain:</p>
+<div class="math">\[ \mathbf y=\mathbf z_k-H_k\mathbf x_{k-1},\quad S=R+H_kP_{k|k-1}H_k^\top,\quad K=P_{k|k-1}H_k^\top S^{-1} \]
+\[ \mathbf x_k=\mathbf x_{k-1}+K\mathbf y,\qquad P_k=(I-KH_k)P_{k|k-1} \]</div>
+<p>\(R\) is how noisy we think the accelerations are. The gain \(K\) balances the two: trust the measurement more when \(R\) is small, and trust the current estimate more when \(P\) is small.</p>
+<p class="note"><b>Why no linearisation is needed.</b> The measurements are <i>linear</i> in the unknowns \(k_i\). \(H\) changes every step with the motor commands, but for a given step it is just a matrix of numbers. So this is a plain Kalman filter with a time-varying \(H\), and none of the Jacobians an EKF needs. Our first attempt used a two-stage filter built on a linearised 12-state model of the whole drone. It worked in hover but failed once the drone was already tilted or turning, because the linearisation no longer held. The 4-state filter avoids that problem and is far cheaper to run.</p>
+
+<h3>From an estimate to a decision</h3>
+<p>The filter doesn't just give \(\hat k_i\). It also gives its uncertainty \(\sigma_{k_i}\), the square root of the matching diagonal entry of \(P\). Treating the estimate as Gaussian, the probability that motor \(i\) has dropped below a health threshold is</p>
+<div class="math">\[ P_{fail,i}=P\!\left(\hat k_i\lt k_{thresh}\right)=\tfrac12+\tfrac12\,\operatorname{erf}\!\left(\frac{k_{thresh}-\hat k_i}{\sigma_{k_i}\sqrt2}\right) \]</div>
+<p>In words, it asks how many standard deviations the estimate sits below the threshold. In steady hover every motor's \(P_{fail}\) sits near 0.5. A motor is declared failed only when two things are both true:</p>
+<ul><li>its \(P_{fail}\) passes \(P_{thresh}=0.9999\);</li>
+<li>it stays there for at least <code>min_counts</code> steps in a row, so a single noisy spike can't trigger the switch.</li></ul>
+<figure class="dg"><svg viewBox="0 0 760 250" role="img" aria-label="Failure detection data flow: commanded thrust and torques give the motor inputs that build H; IMU accelerations pass through a low-pass filter to give the measurement z; the Kalman filter estimates motor effectiveness and its uncertainty; these become failure probabilities; a motor above 0.9999 for min_counts steps switches PX4 to the failure controller.">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="30" width="175" height="54" rx="8"/><rect x="225" y="30" width="150" height="54" rx="8"/>
+<rect x="10" y="160" width="175" height="54" rx="8"/><rect x="225" y="160" width="150" height="54" rx="8"/>
+<rect x="610" y="16" width="140" height="54" rx="8"/><rect x="610" y="98" width="140" height="54" rx="8"/>
+<rect x="610" y="180" width="140" height="54" rx="8" stroke-width="2.2"/>
+</g>
+<rect x="420" y="90" width="150" height="80" rx="8" stroke-width="2.4" style="fill:color-mix(in srgb,var(--rust) 12%,transparent);stroke:var(--rust)"/>
+<g font-size="13" text-anchor="middle" font-weight="700">
+<text x="97" y="54">Commanded thrust</text><text x="97" y="70" font-weight="400" font-size="12">and torques (PX4)</text>
+<text x="300" y="54">Motor inputs uᵢ</text><text x="300" y="70" font-weight="400" font-size="12">via PX4's mixer</text>
+<text x="97" y="184">IMU accelerations</text><text x="97" y="200" font-weight="400" font-size="12">noisy on hardware</text>
+<text x="300" y="184">Low-pass filter</text><text x="300" y="200" font-weight="400" font-size="12">out += α(in − out)</text>
+<text x="495" y="116" style="fill:var(--rust)">Kalman filter</text><text x="495" y="134" font-weight="400" font-size="12">estimates k̂ᵢ and σᵢ</text><text x="495" y="154" font-weight="400" font-size="11.5">starts 3 s after takeoff</text>
+<text x="680" y="40">Failure probability</text><text x="680" y="56" font-weight="400" font-size="12">P_fail for each motor</text>
+<text x="680" y="122">Above 0.9999 for</text><text x="680" y="138" font-weight="400" font-size="12">min_counts steps?</text>
+<text x="680" y="204">Switch to failure</text><text x="680" y="220" font-weight="400" font-size="12">controller</text>
+</g>
+<g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#fa)">
+<line x1="185" y1="57" x2="223" y2="57"/><line x1="185" y1="187" x2="223" y2="187"/>
+<path d="M375 57 H398 V110 H418"/><path d="M375 187 H398 V140 H418"/>
+<path d="M570 112 H588 V43 H608"/><line x1="680" y1="70" x2="680" y2="96"/><line x1="680" y1="152" x2="680" y2="178"/>
+</g>
+<g font-size="12" style="fill:var(--mute)">
+<text x="404" y="80">builds H(u)</text><text x="404" y="188">z = [ṗ, q̇, a_z]</text>
+<text x="688" y="171">yes</text>
+
+</g>
+</svg><figcaption>How the detector is wired into PX4. Everything it needs, the commanded thrust and torques and the IMU, is already on a stock drone, so no extra sensors are needed.</figcaption></figure>
+
+<h3>Making it work on a real drone</h3>
+<ul><li><b>No rotor-speed feedback.</b> The original method uses measured rotor speeds, which need special ESCs. We used the commanded motor inputs instead, computed from PX4's commanded thrust and torques through its mixer. This assumes the mixer behaves linearly, but it worked in almost all of our tests.</li>
+<li><b>Noisy accelerations.</b> Angular acceleration from a real IMU is very noisy. A first-order low-pass filter, \(out_k=out_{k-1}+\alpha(in_k-out_{k-1})\), with \(\alpha\) tuned by experiment, made it usable. The cost is a little delay.</li>
+<li><b>Takeoff spikes.</b> Sensor readings jump at takeoff, which looks a lot like a failure. So the detector only starts 3 s after takeoff, and it can be switched off with a parameter.</li>
+<li><b>Tuning \(Q\) and \(R\).</b> We logged real flights on our drone and replayed them offline in MATLAB. We varied one parameter at a time and kept the values that gave the fastest correct detection, then flashed those onto the drone.</li></ul>
+
+<h3>How fast it is, in simulation</h3>
 <figure class="narrow"><img src="../assets/fault-tolerant/detection.jpg" alt="Failure probabilities of four motors over time: motor 1's probability rises to 1 within 160 milliseconds of failure injection while the others fall back" loading="lazy"><figcaption>Motor 1 is cut while hovering. Its failure probability (purple) reaches the threshold 160 ms later. The others rise briefly, then fall back, so the failed motor is clearly singled out.</figcaption></figure>
 <p>From hover, detection took 160 ms. During that time roll and pitch moved by less than 10° and the drone lost under 2 cm of height. With the drone already tilted (up to 0.46 rad) or turning (up to 2.5 rad/s), detection stayed under 250 ms and found the right motor.</p>
+
+<h3>Detection on the real drone</h3>
+<p>We cut a motor in flight with the failure controller turned off, so these plots show the detector on its own. On hardware the curves are noisier than in simulation, and another motor's probability sometimes climbs close to 1 as well, probably because the drone tips towards the dead corner. In each of these runs the detector still named the correct motor, in under 200 ms.</p>
+<div class="gallery"><figure><img src="../assets/fault-tolerant/hover_m1_hw_detection.jpg" alt="Hardware test: failure probabilities after motor 1 is cut in hover, detected after 184 ms" loading="lazy"><figcaption>Hover, motor 1 cut: detected in <b>184 ms</b>.</figcaption></figure><figure><img src="../assets/fault-tolerant/pitch_m2_hw_detection.jpg" alt="Hardware test: failure probabilities after motor 2 is cut while pitched, detected after 196 ms" loading="lazy"><figcaption>Already pitched, motor 2 cut: <b>196 ms</b>.</figcaption></figure><figure><img src="../assets/fault-tolerant/yaw_m1_hw_detection.jpg" alt="Hardware test: failure probabilities after motor 1 is cut while yawing, detected after 198 ms" loading="lazy"><figcaption>Already turning, motor 1 cut: <b>198 ms</b>.</figcaption></figure></div>
 </section>
 
 <section id="control"><h2>Flying on three motors</h2>
@@ -84,4 +145,6 @@
 <section class="band"><div class="wrap pn"><a href="ice-cone-planning.html"><small>Previous project</small><b>Safe motion planning for car-like robots in cluttered environments</b></a><a href="delta-wing-rock.html"><small>Next project</small><b>Adaptive control of delta-wing rock</b></a></div></section>
 <footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
 
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 </body></html>
