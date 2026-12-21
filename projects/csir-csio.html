@@ -20,19 +20,55 @@
 <header class="phero band"><div class="wrap grid">
  <div><a class="crumb" href="../index.html#experience">← Experience</a>
  <h1>How much data does a noisy sensor need?</h1><p class="tag">My first research internship: working out what kind of noise a cheap motion sensor has, and how fast you can find out.</p><div class="chips"><span>CSIR-CSIO, Chandigarh</span><span>R&amp;D Intern, Inertial Sensor Analysis</span><span>Jun 2023 – Jan 2024</span></div></div>
- <figure style="background:#fff"><img src="../assets/csir-csio/allan-deviation.jpg" alt="Allan deviation curve of a gyroscope with fitted noise lines"></figure>
+ <figure style="background:#fff"><img src="../assets/csir-csio/avar-vs-samples.jpg" alt="Allan variance of four accelerometers as more samples come in"></figure>
 </div></header>
 
 <main class="band alt"><div class="wrap" style="max-width:780px"><div class="prose">
 
 <section><h2>The question</h2>
 <p>I joined the Intelligent Machines and Communication Systems group at CSIR-CSIO the summer after my first year at IIT Bombay. The group works with MEMS gyroscopes and accelerometers, the tiny, cheap motion sensors inside phones and drones. They're noisy, and because navigation integrates their readings, small errors pile up into big ones.</p>
-<p>The standard way to see what kind of noise a sensor has is <b>Allan variance</b>. You leave the sensor still, record for a long time, and look at how its average wobbles over different time windows. Each noise type shows up as a line with its own slope. The catch is that it needs a lot of data. My question was how much, and whether we could get there faster.</p>
+<p>The standard way to see what kind of noise a sensor has is <b>Allan variance</b>. You leave the sensor still, record for a long time, and look at how its average wobbles over different time windows. The catch is that it needs a lot of data. My question was how much, and whether we could get there faster.</p>
+</section>
+
+<section><h2>Reading an Allan plot</h2>
+<p>Before I could answer that, I had to really understand the plot. Here's the version I wish someone had given me on day one.</p>
+<p><b>τ is the averaging time.</b> If the sensor samples at 400 Hz (every 2.5 ms), averaging 400 samples together gives τ = 1 s, and averaging 4,000 gives τ = 10 s. In general τ = m × Δt, where m is how many samples you average and Δt is the time between samples.</p>
+<p><b>How one point on the curve is made.</b> Pick a τ. Chop the still recording into back-to-back windows of that length and average each window. Then look at how much each average differs from the next one:</p>
+<p style="text-align:center;font-size:18px">σ²(τ) = ½ · mean of (next average − this average)²</p>
+<p>That's the Allan variance; its square root, σ(τ), is the Allan deviation. Do this for many τ, from a few milliseconds up to hours, and plot σ against τ on log–log axes. The x-axis is τ in seconds, and the y-axis is σ in the sensor's own units (°/s for a gyroscope, m/s² for an accelerometer).</p>
+<p><b>The intuition.</b> Averaging over short windows doesn't remove much noise, so neighbouring averages jump around and σ is high. As τ grows, the fast noise averages out and the curve falls. But over long windows, slow drift starts to matter: the sensor's offset has moved between one window and the next, so neighbouring averages disagree again and the curve turns back up. The bottom of the curve is the best you can ever do by averaging.</p>
+<p><b>Why it needs so much data.</b> At τ = 1,000 s you only get one average every 17 minutes, and you need many of them to trust the difference. With K windows the relative error is roughly 1/√(2(K − 1)), so even 10 windows leave you about 24% uncertain, and 10 windows of 1,000 s is almost 3 hours of the sensor sitting still.</p>
+<figure><img src="../assets/csir-csio/allan-deviation.jpg" alt="Allan deviation of the MTi-700 gyroscope with fitted noise lines" loading="lazy"><figcaption>Allan deviation of the MTi-700 gyroscope. The falling line N is white noise, the flat line B is bias instability, and the rising line K is rate random walk. Here the curve never turns upward, so the K line doesn't actually touch it.</figcaption></figure>
+</section>
+
+<section><h2>The five kinds of noise</h2>
+<p>Each noise type has its own slope on the plot, so you can read its size off the line at a fixed τ:</p>
+<div class="tw"><table style="min-width:620px"><tr><th>Noise</th><th>Slope</th><th>Read it at</th><th>Where it comes from</th><th>MTi-700 gyro</th></tr>
+<tr><td><b>Quantization</b></td><td>−1</td><td>τ = √3 s</td><td>The converter rounding the signal to whole steps</td><td>Too small to see</td></tr>
+<tr><td><b>Angle random walk</b> (velocity random walk for accelerometers)</td><td>−½</td><td>τ = 1 s</td><td>White noise from thermal motion and electronics</td><td>Spec 0.01&nbsp;°/s/√Hz; I measured 0.0165</td></tr>
+<tr><td><b>Bias instability</b></td><td>0 (flat)</td><td>lowest point ÷ 0.664</td><td>Flicker noise making the zero-point wander</td><td>Spec 10&nbsp;°/h; I measured 11.9</td></tr>
+<tr><td><b>Rate random walk</b></td><td>+½</td><td>τ = 3 s</td><td>The offset itself drifting like a random walk</td><td>Not measurable: the recording was too short</td></tr>
+<tr><td><b>Rate ramp</b></td><td>+1</td><td>τ = √2 s</td><td>Slow steady change, mostly from temperature</td><td>Not seen</td></tr></table></div>
+<p>What the numbers mean in practice:</p>
+<ul>
+<li><b>Angle random walk</b> makes the angle error grow with the square root of time. 0.01&nbsp;°/s/√Hz is 0.6&nbsp;°/√h, so after an hour the heading is off by about 0.6°.</li>
+<li><b>Bias instability</b> sets a floor on accuracy. A 10&nbsp;°/h bias left uncorrected gives roughly 10° of heading error after an hour. Cheap MEMS gyroscopes are typically 10 to 100+&nbsp;°/h; navigation-grade fibre-optic gyros are below 0.01&nbsp;°/h.</li>
+<li><b>Rate random walk</b> and <b>rate ramp</b> only show up over long windows. Rate ramp is usually removed by temperature calibration rather than treated as noise.</li>
+</ul>
+</section>
+
+<section><h2>Why anyone cares</h2>
+<p>A navigation filter, like a Kalman filter, combines a motion model with sensor readings, and it has to be told how noisy each one is. These numbers are exactly that:</p>
+<ul>
+<li>Angle and velocity random walk set the white noise the filter adds every time it integrates a gyroscope or accelerometer reading.</li>
+<li>Bias instability and rate random walk set how fast the filter lets its estimate of the sensor's offset drift.</li>
+<li>Together they tell you how quickly pure dead reckoning falls apart, and so how often you need a GPS, camera or map fix to pull it back.</li>
+</ul>
+<p>They're also how you compare sensors: a datasheet's noise density and bias stability are these same two numbers.</p>
 </section>
 
 <section><h2>What I found</h2>
-<p>I started by reproducing an online estimator from the literature in MATLAB, which recovered the right noise values on simulated data. Then I ran Allan variance on recordings from four real IMUs and watched the estimates change as more samples came in. For most sensors they only settled after about <b>40,000 samples</b>.</p>
-<figure><img src="../assets/csir-csio/avar-vs-samples.jpg" alt="Allan variance of the x-axis accelerometer as samples accumulate, for four IMUs" loading="lazy"><figcaption>Allan variance of four accelerometers as samples come in. The values settle after roughly 4 × 10⁴ samples.</figcaption></figure>
+<p>I started by reproducing an online estimator from the literature in MATLAB, which recovered the right noise values on simulated data. Then I ran Allan variance on recordings from four real IMUs and watched the estimates change as more samples came in. For most sensors they only settled after about <b>40,000 samples</b> (the plot at the top of this page).</p>
 <p>Next I tried a shortcut: a new curve built from higher powers of the same differences, which reaches the noise lines at much shorter time windows. It gave a quick, decent read on the fast white noise, but it couldn't pin down the slow drift terms. Those only show up over long time windows, and a short recording simply doesn't contain them.</p>
 </section>
 
