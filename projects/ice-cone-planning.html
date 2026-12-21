@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Safe motion planning for car-like robots in cluttered environments · Anushka Verma</title>
+<meta name="description" content="Safe navigation for car-like robots without predicting other traffic or following a precomputed path: choose each next target from live LiDAR so the controller's known ice-cone shaped motion stays in free space.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.chips a.lk{font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;background:#fff;color:#2a1520;text-decoration:none}
+.chips a.lk+a.lk{background:transparent;color:#fff;border:1.5px solid #ffffff80}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;margin:0}
+.steps li::marker{content:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sky);color:#fff;font:700 15px/30px Archivo;text-align:center}
+.steps b{display:block}
+.prose figure.narrow img{max-width:520px}
+</style>
+<style>.vid{position:relative;display:block;max-width:760px;margin:1.6rem auto;border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.15)}.vid img{display:block;width:100%;transition:transform .3s}.vid:hover img{transform:scale(1.02)}.vid .play{position:absolute;left:50%;top:45%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(0,0,0,.6)}.vid .play::after{content:"";position:absolute;left:29px;top:22px;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent #fff}.vid .vcap{position:absolute;left:0;right:0;bottom:0;padding:.7rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:600}</style>
+<style>.phero figure.simfig canvas{display:block;width:100%;height:auto}.phero figure.simfig figcaption{padding:10px 14px;font-size:14px;line-height:1.45;color:#e8d6cf;background:#140d14}</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Safe motion planning for car-like robots in cluttered environments</h1><p class="tag">A way for a car-like robot to move safely among other traffic without predicting where everyone else will go, using only its own LiDAR and a controller whose motion is known in advance.</p><div class="chips"><span>IIT Bombay · ARMS Lab</span><span>with Veejay Karthik J and Prof. Leena Vachhani</span><span>Oct 2023 – Mar 2024</span><span>RoMoCo 2024 · Patent</span></div><div class="chips"><a class="lk" href="https://doi.org/10.1109/RoMoCo60539.2024.10604365">Paper ↗</a><a class="lk" href="https://youtu.be/LRf-sf4wj3I">Simulation video ↗</a></div></div>
+ <figure class="simfig"><canvas class="icesim" width="960" height="540" role="img" aria-label="Animation: a car-like robot fits an ice-cone into the free space its LiDAR sees, refitting it every scan as other cars move, until it reaches the goal"></canvas><figcaption>A simplified live re-creation: every LiDAR scan, the robot fits a fresh ice-cone into the space it can see is clear, and steers to the free point nearest the goal (green) as traffic moves.</figcaption></figure>
+</div></header>
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#idea">The idea</a><a href="#car">The car model</a><a href="#controller">The controller and its ice-cone</a><a href="#choose">Choosing the next target</a><a href="#sims">What the simulations showed</a><a href="#limits">Limits and next steps</a><a href="#mine">My part</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>A warehouse robot has it easy: fixed lanes, predictable traffic. A car-like robot on a crowded road doesn't. Pedestrians, cyclists and other drivers move unpredictably, and the robot only knows what its own sensors see right now.</p>
+<p>The usual approach is <b>plan, then control</b>: predict where everyone else will go, plan a safe trajectory around them, then design a controller to follow it. That has two weak points:</p>
+<ul><li><b>Prediction is hard.</b> Guessing other road users' motion from raw sensor data is slow and often wrong, and a plan built on a wrong prediction isn't safe.</li>
+<li><b>Replanning is expensive.</b> Because the plan is open-loop, it has to be redone again and again as things change, which is costly on a small onboard computer.</li></ul>
+<p>Optimisation methods like nonlinear MPC and learning-based methods help, but the first is computationally heavy for a car's nonlinear dynamics and the second can't yet guarantee safety around many moving obstacles with unknown speeds.</p></section>
+
+<section id="idea"><h2>The idea</h2>
+<p>Instead of planning a path and then tracking it, pick a <b>feedback controller whose motion we already understand</b>. When this controller drives the car towards a target point, the car is guaranteed to stay inside a region shaped like an <b>ice-cream cone</b>: the tip at the car, the round scoop around the target.</p>
+<p>So the question becomes simple: is that cone inside the free space the LiDAR can see right now? If it is, the motion is safe however the exact path turns out inside it. The robot then keeps choosing new targets, each one's cone fitted into the latest scan, "choreographing" a chain of cones towards the goal. No prediction of other agents and no precomputed path is needed.</p>
+<figure class="narrow"><img src="../assets/ice-cone/ice-cone-set.jpg" alt="The ice-cone motion set: apex at the car's front axle, base a circle around the target point" loading="lazy"><figcaption>The ice-cone. Its tip is at the car's front axle \(\mathcal R\), and its scoop is a circle around the target \(\mathcal W^k\). The scoop's radius is the car's sideways distance from the line to the target, which only shrinks as the car drives.</figcaption></figure></section>
+
+<section id="car"><h2>The car model</h2>
+<p>The car is modelled as a <b>front-wheel-driven bicycle</b>: one front wheel that steers and drives, one rear wheel, a wheelbase \(L\) between them. The inputs are the front-wheel speed \(v_1\) and the steering rate \(v_2\).</p>
+<figure class="narrow"><img src="../assets/ice-cone/car-model.jpg" alt="Bicycle model of the car with rear-axle position, heading, steering angle, wheelbase and the vector to the target point" loading="lazy"><figcaption>The car and the quantities the controller uses: rear axle \((x,y)\), heading \(\theta\), steering angle \(\phi\), front axle \(\mathcal R\), and the vector \(\vec R\) and bearing \(\psi\) to the target \(\mathcal W^k\).</figcaption></figure>
+<p>To make the controller easier to design, we describe the car by its <b>front-wheel position</b> and its absolute steering direction \(\delta=\theta+\phi\). Then the car's motion relative to the target reduces to just two quantities, the distance \(\lVert\vec R\rVert\) and the bearing \(\psi\):</p>
+<div class="math">\[ \frac{d}{dt}\lVert\vec R\rVert=\omega_1\cos\psi,\qquad \dot\psi=\omega_2-\frac{\omega_1}{\lVert\vec R\rVert}\sin\psi \]</div>
+<p>Here \(\omega_1\) is the front-wheel speed and \(\omega_2\) the rate of the steering direction. A one-to-one map converts them back to the real inputs \(v_1, v_2\).</p></section>
+
+<section id="controller"><h2>The controller and its ice-cone</h2>
+<p>The controller steers the front wheel to line up with the target and drives towards it, with both inputs capped:</p>
+<div class="math">\[ \omega_1=-K_1\tanh(\lVert\vec R\rVert)\,\operatorname{sgn}(\cos\psi),\qquad \omega_2=-K_2\,\lvert\sigma\rvert^{1/2}\operatorname{sgn}(\sigma)-\frac{K_1\tanh(\lVert\vec R\rVert)}{\lVert\vec R\rVert}\operatorname{sgn}(\cos\psi)\sin\psi \]</div>
+<p>\(\sigma\) is the bearing error, measured so the car can approach the target either forwards or in reverse, whichever is closer. What matters are the properties this gives, each proved in the paper:</p>
+<ul><li>The car always reaches the target, and its distance to it <b>never increases</b>.</li>
+<li>The steering lines up with the target in <b>finite time</b> and stays lined up.</li>
+<li>The car's sideways distance from the line to the target <b>keeps shrinking</b>.</li>
+<li>The inputs stay bounded: speed at most \(K_1\), steering rate at most \(K_2\tfrac{\pi}{2}+K_1\!\left(1+\tfrac1L\right)\).</li></ul>
+<p>Together, the first three mean the car's path can never leave the ice-cone between where it starts and the target. The last means the controller never asks for more than the car can do.</p></section>
+
+<section id="choose"><h2>Choosing the next target</h2>
+<p>Every control step, the robot uses its latest LiDAR scan to decide where the next target can safely go:</p>
+<ol class="steps">
+ <li><b>Read the scan.</b>The LiDAR gives a distance for each beam direction across its limited field of view. Each distance is shortened by half the car's width so the car's size is accounted for.</li>
+ <li><b>Find how far each direction is safe.</b>For every beam direction, compute the farthest point at which a target could sit so that its whole ice-cone stays clear of every LiDAR return. Only directions whose cone can be fully checked within the field of view are used.</li>
+ <li><b>Pick the safe point closest to the goal.</b>Among all safe targets, choose the one nearest the final goal. The car drives towards it under the controller, and the process repeats with the next scan.</li>
+</ol>
+<figure><img src="../assets/ice-cone/ice-cone-fit.jpg" alt="An ice-cone fitted within the free space measured by the LiDAR, with the occluded region behind the car" loading="lazy" style="max-width:520px;background:#fff"><figcaption>Fitting a cone into one scan. Red dots are LiDAR returns, the brown outline is a cone that stays inside them, and the shaded region behind the car is outside the LiDAR's view.</figcaption></figure>
+<p>This greedy "closest to the goal" choice keeps the computation small. As long as the safe region keeps moving towards the goal, the car gets there.</p></section>
+
+<section id="sims"><h2>What the simulations showed</h2>
+<h3>A busy intersection</h3>
+<p>In MATLAB, the robot crosses a real intersection whose traffic comes from recorded vehicle tracks in the INTERACTION driving dataset, with LiDAR returns simulated from those tracks. The robot ignores traffic rules on purpose, so it has to rely on the cones alone.</p>
+<figure class="wide"><img src="../assets/ice-cone/intersection-snapshots.jpg" alt="Six snapshots of the ego-vehicle crossing a busy intersection among recorded traffic" loading="lazy"><figcaption>Six moments in the crossing. The cone guides the car towards the goal (green), collapses to a straight line when the target is directly ahead, bends away from oncoming traffic, and latches onto the goal at the end.</figcaption></figure>
+<h3>Cars passing each other in ROS</h3>
+<p>In ROS with the CAT Vehicle testbed, every car runs the same method using only its own front-facing LiDAR (120 beams, updated 40 times a second). In one scene two cars cross at right angles; in another three cars pass each other head-on on a road. In both, all cars got past each other and reached their goals. Each control step took about <b>8 ms</b> on a laptop.</p>
+<div class="gallery"><figure><img src="../assets/ice-cone/cat-perpendicular-snaps.jpg" alt="Two CAT vehicles crossing at right angles" loading="lazy"><figcaption>Two cars crossing at right angles, with their LiDAR beams in blue.</figcaption></figure><figure><img src="../assets/ice-cone/cat-road-snaps.jpg" alt="Three CAT vehicles passing each other on a road" loading="lazy"><figcaption>Three cars passing head-on on a road and reaching their goals.</figcaption></figure></div>
+<a class="vid" href="https://youtu.be/LRf-sf4wj3I" target="_blank" rel="noopener"><img src="../assets/ice-cone/video-still.jpg" alt="Still from the simulation video" loading="lazy"><span class="play" aria-hidden="true"></span><span class="vcap">Watch the simulation video on YouTube ↗</span></a>
+<p>The video shows both scenes in motion.</p></section>
+
+<section id="limits"><h2>Limits and next steps</h2>
+<ul><li>The safety guarantee assumes other road users aren't <i>trying</i> to collide, which is true of ordinary traffic but not of adversarial settings.</li>
+<li>Choosing the safe point closest to the goal is greedy. In complicated maps it can get stuck, and the robot may need to explore before progress resumes.</li>
+<li>The work is in simulation. Benchmarking against other planners and using learning to choose smarter targets are the next steps.</li></ul></section>
+
+<section id="mine"><h2>My part and outputs</h2>
+<p>I worked on this as a second-year undergraduate in the ARMS Lab. I implemented the method in ROS and Python and ran the CAT Vehicle simulations.</p>
+<ul><li>V. Karthik J, <b>A. Verma</b> and L. Vachhani, “Choreographing Safety: Planning via Ice-cone-Inspired Motion Sets of Feedback Controllers for Car-like Robots,” <i>International Workshop on Robot Motion and Control (RoMoCo)</i>, Poznań, 2024, pp. 229–236. <a href="https://doi.org/10.1109/RoMoCo60539.2024.10604365">DOI</a></li>
+<li>Indian Patent Application 202521063130 A, “A Method and System for Controlling Real-Time Navigation of an Autonomous Vehicle,” published 18 Jul 2025</li></ul></section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>ROS</span><span>Python</span><span>MATLAB</span><span>Feedback motion planning</span><span>Nonholonomic control</span><span>Lyapunov analysis</span><span>LiDAR</span><span>CAT Vehicle testbed</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="mars-rover.html"><small>Previous project</small><b>Mars rover autonomy</b></a><a href="fault-tolerant-quadrotor.html"><small>Next project</small><b>Fault-tolerant quadrotor control after motor failure</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script>
+function iceSim(cv){
+ const ctx=cv.getContext('2d'),W=320,H=180,S=cv.width/W;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const FOV=1.35,NB=45,RANGE=130,RO=9,MARGIN=4;
+ let car,goal,obs,trail,still=0,hold,hits=[],cone=null,trailT=0;
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function reset(){
+  car={x:22,y:rnd(125,160),h:rnd(-0.5,-0.25)};goal={x:rnd(285,300),y:rnd(28,60)};
+  obs=[];while(obs.length<7){const v=Math.random()<.55,s=(Math.random()<.5?-1:1)*rnd(14,24);
+   const o=v?{x:rnd(90,270),y:rnd(0,H),vx:0,vy:s}:{x:rnd(0,W),y:rnd(40,150),vx:s,vy:0};
+   if(Math.hypot(o.x-car.x,o.y-car.y)>45&&Math.hypot(o.x-goal.x,o.y-goal.y)>25)obs.push(o);}
+  trail=[];hold=0;cone=null;still=0;
+ }
+ function scan(){hits=[];for(let i=0;i<NB;i++){const a=car.h-FOV+2*FOV*i/(NB-1),dx=Math.cos(a),dy=Math.sin(a);let best=RANGE;
+  for(const o of obs){const fx=car.x-o.x,fy=car.y-o.y,b=fx*dx+fy*dy,c=fx*fx+fy*fy-RO*RO,q=b*b-c;if(q>=0){const s=-b-Math.sqrt(q);if(s>0&&s<best)best=s;}}
+  hits.push({a,d:best,x:car.x+dx*best,y:car.y+dy*best,hit:best<RANGE});}}
+ function inCone(px,py,ax,ay,bx,by,r){if(Math.hypot(px-bx,py-by)<=r)return true;const vx=bx-ax,vy=by-ay,L=Math.hypot(vx,vy);if(L<=r)return false;
+  const wx=px-ax,wy=py-ay,d=Math.hypot(wx,wy);if(d<1e-6)return true;const c=(wx*vx+wy*vy)/(d*L);
+  return Math.acos(Math.max(-1,Math.min(1,c)))<=Math.asin(r/L)&&d*c<=Math.sqrt(L*L-r*r);}
+ function choose(){let best=null,bd=1e9;const dg=Math.hypot(goal.x-car.x,goal.y-car.y);
+  for(const hb of hits){const rel=hb.a-car.h;if(Math.abs(rel)>FOV/2)continue; // whole cone must be checkable inside the field of view
+   const ux=Math.cos(hb.a),uy=Math.sin(hb.a);let ok=0;
+   for(let d=4;d<=Math.min(RANGE-8,dg+2);d+=3){const bx=car.x+ux*d,by=car.y+uy*d,r=Math.max(3,.28*d,d*Math.abs(Math.sin(rel)));
+    let clear=true;for(const h of hits){if(h.hit&&inCone(h.x,h.y,car.x,car.y,bx,by,r+MARGIN)){clear=false;break;}}if(!clear)break;ok=d;}
+   if(ok>0){const bx=car.x+ux*ok,by=car.y+uy*ok,dd=Math.hypot(goal.x-bx,goal.y-by);if(dd<bd){bd=dd;best={x:bx,y:by,r:Math.max(3,.28*ok,ok*Math.abs(Math.sin(rel)))};}}}
+  return best;}
+ function step(dt){
+  for(const o of obs){const dc=Math.hypot(o.x-car.x,o.y-car.y),toward=(car.x-o.x)*o.vx+(car.y-o.y)*o.vy>0,k=toward?Math.max(0,Math.min(1,(dc-18)/14)):1; // traffic yields rather than ram the robot
+   o.x+=o.vx*dt*k;o.y+=o.vy*dt*k;if(o.x<-12)o.x=W+12;if(o.x>W+12)o.x=-12;if(o.y<-12)o.y=H+12;if(o.y>H+12)o.y=-12;}
+  if(hold>0){hold-=dt;if(hold<=0)reset();return;}
+  scan();cone=choose();
+  if(cone){const dx=cone.x-car.x,dy=cone.y-car.y,R=Math.hypot(dx,dy);let e=Math.atan2(dy,dx)-car.h;e=Math.atan2(Math.sin(e),Math.cos(e));
+   car.h+=Math.max(-3,Math.min(3,4.5*Math.sign(e)*Math.sqrt(Math.abs(e))))*dt;const v=36*Math.tanh(R/18)*Math.max(0,Math.cos(e));
+   car.x+=v*Math.cos(car.h)*dt;car.y+=v*Math.sin(car.h)*dt;still=v>2?0:still+dt;}else still+=dt;
+  if(still>4){reset();return;}
+  trailT+=dt;if(cone&&trailT>.45){trailT=0;trail.push({ax:car.x,ay:car.y,...cone});if(trail.length>4)trail.shift();}
+  if(Math.hypot(goal.x-car.x,goal.y-car.y)<5)hold=1.6;
+ }
+ function conePath(ax,ay,bx,by,r){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);ctx.beginPath();
+  if(L<=r+.5){ctx.arc(bx,by,r,0,7);return;}const t=Math.atan2(dy,dx),ph=Math.asin(r/L),l=Math.sqrt(L*L-r*r);
+  ctx.moveTo(ax,ay);ctx.lineTo(ax+l*Math.cos(t+ph),ay+l*Math.sin(t+ph));ctx.arc(bx,by,r,t+ph+Math.PI/2,t-ph-Math.PI/2,true);ctx.closePath();}
+ function draw(){ctx.setTransform(S,0,0,S,0,0);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1220');g.addColorStop(1,'#4a2228');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=.6;ctx.strokeStyle='rgba(134,200,255,.16)';for(const h of hits){ctx.beginPath();ctx.moveTo(car.x,car.y);ctx.lineTo(h.x,h.y);ctx.stroke();}
+  ctx.fillStyle='rgba(134,200,255,.7)';for(const h of hits)if(h.hit){ctx.beginPath();ctx.arc(h.x,h.y,1.1,0,7);ctx.fill();}
+  trail.forEach((c,i)=>{conePath(c.ax,c.ay,c.x,c.y,c.r);ctx.strokeStyle=`rgba(134,200,255,${.18+.12*i})`;ctx.lineWidth=1;ctx.stroke();});
+  if(cone&&hold<=0){conePath(car.x,car.y,cone.x,cone.y,cone.r);ctx.fillStyle='rgba(134,200,255,.22)';ctx.fill();ctx.strokeStyle='#86c8ff';ctx.lineWidth=1.6;ctx.stroke();
+   ctx.fillStyle='#86c8ff';ctx.beginPath();ctx.arc(cone.x,cone.y,2.2,0,7);ctx.fill();}
+  for(const o of obs){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.atan2(o.vy,o.vx));ctx.fillStyle='#f07a4f';ctx.beginPath();ctx.roundRect(-9,-5,18,10,3);ctx.fill();ctx.restore();}
+  ctx.strokeStyle='#5fd38d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(goal.x,goal.y,6,0,7);ctx.stroke();ctx.fillStyle='#5fd38d';ctx.beginPath();ctx.arc(goal.x,goal.y,2.4,0,7);ctx.fill();
+  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.h);ctx.fillStyle='#f1e9e4';ctx.beginPath();ctx.roundRect(-16,-6,19,12,3);ctx.fill();ctx.restore();
+ }
+ reset();
+ if(reduce){for(let i=0;i<90;i++)step(1/30);draw();return;}
+ let run=false,last=0;
+ function loop(ts){if(!run)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;step(dt);draw();requestAnimationFrame(loop);}
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;last=0;requestAnimationFrame(loop);}else if(!v)run=false;}).observe(cv);
+ step(1/30);draw();
+}
+document.querySelectorAll('canvas.icesim').forEach(iceSim);
+</script>
+</body></html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aircraft taxi localization without GPS · Anushka Verma</title>
+<meta name="description" content="How a taxiing aircraft could work out where it is from one forward camera and the airport map, explained for someone new to the problem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:18px 0}
+.terms div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.terms b{display:block;font-family:Archivo;font-size:15px;margin-bottom:2px}
+.terms span{color:var(--mute);font-size:15px;line-height:1.5}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;margin:0}
+.steps li::marker{content:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sky);color:#fff;font:700 15px/30px Archivo;text-align:center}
+.steps b{display:block}
+</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Aircraft taxi localization without GPS</h1><p class="tag">If an aircraft is ever going to taxi itself, it needs to know where it is on the airport, and how sure it is. This project looks at doing that with one forward camera and the airport map.</p><div class="chips"><span>Stanford Intelligent Systems Lab</span><span>Prof. Mykel Kochenderfer</span><span>Sep 2026 – present</span><span>AA290 research</span></div></div>
+ <figure><video src="../assets/visualtaxi/pipeline-explainer.mp4" controls muted playsinline preload="metadata" aria-label="Animated walk-through of the localization pipeline on one drive"></video></figure>
+</div></header>
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#taxi">What taxiing involves</a><a href="#why">Why not just use GPS?</a><a href="#hard">The hard part</a><a href="#terms">A few terms</a><a href="#how">How the system works</a><a href="#tried">What came before</a><a href="#found">What the tests showed</a><a href="#open">What is still unsolved</a><a href="#mine">My part</a></aside><div class="prose">
+
+<section id="taxi"><h2>What taxiing involves</h2>
+<p>Taxiing is the part of a flight spent driving on the ground: from the gate to the runway before take-off, and back after landing. Air traffic control gives the crew a <b>cleared route</b>, a list of taxiways to follow. The pilots steer by hand, keep the nose wheel on the painted yellow centreline, and stop at <b>hold-short lines</b>, the bars painted before every runway crossing.</p>
+<p>It sounds simple, but it is busy, low-visibility work at night or in fog, and wrong turns and runway incursions are a real safety problem. Any system that helps with taxiing, or eventually does it, has to start with one question: where exactly is the aircraft right now?</p></section>
+
+<section id="why"><h2>Why not just use GPS?</h2>
+<p>GPS works most of the time, but on its own it isn't enough for this job. Signals can be blocked or reflected by buildings and hangars, jammed or spoofed, and plain GPS isn't accurate enough to know which side of a centreline you're on. A taxiing system needs a second position source that doesn't depend on satellites.</p>
+<p>Cameras are a natural fit. Every certified airport has a surveyed map of its pavement and markings, and those markings were designed to be seen from the cockpit. So the idea is: look at the markings, compare them with the map, and work out where you must be.</p>
+<p>Just as important as the position is <b>how far you can trust it</b>. A navigation source that says "I'm here, give or take 5 m" and is right 95% of the time is useful. One that is confidently wrong is dangerous.</p></section>
+
+<section id="hard"><h2>The hard part</h2>
+<p>How hard this is depends on direction:</p>
+<ul><li><b>Sideways is easy.</b> With the centreline in view, it is clear how far left or right of it the aircraft is, to within about 10 cm.</li>
+<li><b>Along the taxiway is hard.</b> A straight taxiway looks almost identical for hundreds of metres. The only clues to how far along you are come from occasional features: a hold-short bar, a junction, a curve. In between, the camera image barely changes as the aircraft moves.</li></ul>
+<p>The worst outcome is when a system settles on the wrong spot on a straight and reports a small uncertainty anyway. We call that being <b>sure and wrong</b>, and much of this project is about avoiding it.</p>
+<figure><img src="../assets/visualtaxi/kuni-airport-map.png" alt="The KUNI airport (Ohio University) in X-Plane 12" loading="lazy"><figcaption>The test airport, KUNI (Ohio University), simulated in X-Plane 12. Left: the top-down map used in this project, with the 60 test drives in blue. Right: an older approach that stored 10,000 reference camera views instead of a map.</figcaption></figure></section>
+
+<section id="terms"><h2>A few terms</h2>
+<div class="terms">
+ <div><b>Along-track / cross-track</b><span>How far along the route you are, and how far to the side of the centreline.</span></div>
+ <div><b>Segmentation</b><span>Labelling each pixel of the camera image as centreline, hold-short line, pavement or something else.</span></div>
+ <div><b>Bird’s-eye view</b><span>Re-projecting the camera image onto the ground, so it looks like the map seen from above.</span></div>
+ <div><b>Filter</b><span>An algorithm that combines each new measurement with what it already believed, rather than trusting any single frame.</span></div>
+ <div><b>95% bound</b><span>The range the system says the true position is in, 95% of the time. It is honest when that actually holds.</span></div>
+ <div><b>Lock</b><span>When the estimate gets within 5 m of the truth and stays there.</span></div>
+</div></section>
+
+<section id="how"><h2>How the system works</h2>
+<p>The system works in four steps on every camera frame, ten times a second:</p>
+<figure><img src="../assets/visualtaxi/stage3-pipeline-overview.png" alt="The pipeline on every frame: segment the image, flatten it onto the ground, compare it with the map at every nearby shift, and update a belief along the route" loading="lazy"><figcaption>The pipeline on every frame: find the markings, flatten them onto the ground, compare with the map at nearby positions, and update a running belief along the route.</figcaption></figure>
+<ol class="steps">
+ <li><b>Find the markings.</b>A small neural network labels the pixels that are centreline, hold-short line or pavement.</li>
+ <li><b>Flatten onto the ground.</b>Using the camera's known mounting, the aircraft's pitch and roll, and the ground's height, each labelled pixel is placed where it would sit on the ground. The result looks like a patch of the map seen from above, 3–45 m ahead of the aircraft. Doing this separately for each 5 m stretch of route, with that stretch's own terrain, turned out to matter more than any other choice.</li>
+ <li><b>Compare with the map.</b>The flattened patch is slid across the map around the current estimate, about 5,000 positions at a time, and each position gets a score for how well the markings line up. A second learned network helps by deciding which features to compare and which parts of the image to trust, so hazy, distant ground counts for less.</li>
+ <li><b>Keep a belief along the route.</b>Instead of picking one best position, the system keeps a probability for every half-metre of the route. Each frame, it shifts that belief forward by how far the aircraft moved, blurs it a little to admit uncertainty, and sharpens it where the map comparison agreed. On a featureless straight the belief stays spread out, which is the honest answer. At a junction or hold-short line it snaps to one place.</li>
+</ol>
+<figure><img src="../assets/visualtaxi/frame-to-top-down-confidence.png" alt="One frame through the front end: camera image, segmentation masks, masks flattened onto the ground grid, the map at the true position, and a learned trust map" loading="lazy"><figcaption>One frame, step by step: the camera image, the labelled markings, the markings flattened onto the ground, the map at the true position, and the trust map that down-weights far, hazy ground.</figcaption></figure>
+<figure><img src="../assets/visualtaxi/belief-drive-091-ncc-vs-learned.png" alt="Drive 091 starting 80 m behind the truth, with time running downward" loading="lazy"><figcaption>The belief over time on one drive that starts 80 m off (time runs downward). Single frames on their own jump around. The belief gradually concentrates near the true position as features come into view.</figcaption></figure></section>
+
+<section id="tried"><h2>What came before</h2>
+<p>The lab had two earlier systems, and working through them shaped the final design.</p>
+<p><b>A rendered-mask filter.</b> The group's published method predicts what the markings should look like from each candidate position and compares that with the camera. I retrained its segmentation network, which had stopped reproducing the paper's results. It works well near distinctive features, but on straights, candidate positions 10 m apart produce almost identical pictures, so it has little to go on.</p>
+<p><b>An image-to-image comparison.</b> A second system used a vision transformer to compare the camera view with 10,000 stored reference views and estimate the offset between them. Fixing a bug in how it searched the references, and measuring its noise properly, made it much more accurate and made its uncertainty honest. A probe experiment also showed the network <i>could</i> sense along-track position. The information was there, but it got lost in how the output was read.</p>
+<figure><img src="../assets/visualtaxi/vit-along-track-blindness.png" alt="With a hold-short line in view the model gets the along-track offset right; on a plain straight it does not" loading="lazy"><figcaption>Why straights are hard for an image comparison. With a hold-short line in view (top), the 4.4 m offset is easy to see. On a plain straight (bottom) the two views differ only near the horizon, so a 9 m offset looks like almost nothing.</figcaption></figure>
+<p>Both experiences pointed the same way: compare in metres, against a map, and keep several possible positions alive until the scenery settles the question. That is what the current system does.</p></section>
+
+<section id="found"><h2>What the tests showed</h2>
+<p>All tests are in simulation, on 30 held-out drives the system never trained or was tuned on. Each drive is 15 s long, in weather from clear to foggy.</p>
+<ul><li><b>Sideways,</b> the estimate is typically within about 4 cm of the centreline offset, as expected.</li>
+<li><b>Along the route,</b> the typical error is about half a metre, and 95% of frames are within about 6 m. The larger errors are almost all on long straights.</li>
+<li><b>The 95% bound held</b> on 98% of frames, so the system's stated uncertainty can mostly be taken at face value.</li>
+<li><b>Starting far off.</b> When we deliberately started the estimate 10–80 m from the truth, it locked on in about 90% of runs, usually at the first junction or hold-short line.</li></ul>
+<figure><img src="../assets/visualtaxi/lock-rate-vs-start-error.png" alt="Share of runs that lock as the starting error grows" loading="lazy"><figcaption>How often the system recovers as the starting error grows. The current approach stays near 90% out to 80 m.</figcaption></figure>
+<figure><video src="../assets/visualtaxi/drive-103-locked.mp4" controls muted playsinline preload="metadata"></video><figcaption>A drive that works: starting 17 m off, the status reaches LOCKED near a junction, with about 0.2 m along-track error inside a ±1 m bound.</figcaption></figure>
+<p>The full comparison with the earlier systems, and how each number is defined, are in the project report.</p></section>
+
+<section id="open"><h2>What is still unsolved</h2>
+<p>A long featureless straight is still the main failure. The system treats each frame as new evidence, but consecutive frames on a straight are nearly the same picture, so it ends up counting the same weak clue many times over. On the drive below, that slowly turns an honest, wide estimate into a sure-and-wrong one:</p>
+<figure><video src="../assets/visualtaxi/drive-087-straight-failure.mp4" controls muted playsinline preload="metadata"></video><figcaption>A drive that fails: a featureless straight. At about 13.6 s the status flips to SURE &amp; WRONG, 12 m off with a bound of only ±9 m.</figcaption></figure>
+<p>There's more to do before this could be used on an aircraft:</p>
+<ul><li>The system still needs a rough idea of the starting position, within 30 m.</li>
+<li>Everything is tested in simulation at one airport. Real camera video, other airports and the gap between rendered and real images are untested.</li>
+<li>Heading comes from the compass rather than the camera.</li>
+<li>The 95% bounds are measured from experiments. Certified navigation needs formal protection levels with a defined fault model.</li></ul>
+<p>The next steps, roughly in order: discount evidence from near-identical frames, drop the need for a starting position, move to real imagery, and work towards formal protection levels.</p></section>
+
+<section id="mine"><h2>My part</h2>
+<p>I reproduced and retrained the published baseline, fixed and recalibrated the image-comparison system and added a particle filter to it, audited the dataset, and designed and built the current map-matching system and its evaluation, from the ground projection to the belief filter. Thanks to Laura Luetzow and Marc Schlichting for their guidance.</p></section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>Python</span><span>PyTorch</span><span>U-Net</span><span>Vision transformers</span><span>Histogram and particle filters</span><span>Kalman filters</span><span>Inverse perspective mapping</span><span>X-Plane 12</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="drone-safety.html"><small>Previous project</small><b>Safety Handshakes</b></a><a href="honda-adas.html"><small>Next project</small><b>Multimodal ADAS scenario mining</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+</body></html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fault-tolerant quadrotor control after motor failure · Anushka Verma</title>
+<meta name="description" content="Detecting a motor failure mid-flight and landing a standard quadrotor safely on its remaining three motors, built into the PX4 autopilot using only the standard onboard sensors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Fault-tolerant quadrotor control after motor failure</h1><p class="tag">Detecting a motor failure mid-flight and landing a standard quadrotor safely on its remaining three motors, built into the PX4 autopilot using only the standard onboard sensors.</p><div class="chips"><span>Inter-IIT Tech Meet 13.0</span><span>Problem by ideaForge</span><span>Oct – Dec 2024</span><span>1st runner-up</span></div></div>
+ <figure style="background:#fff"><img src="../assets/fault-tolerant/hardware-drone.jpg" alt="The team's test quadrotor seen from above"></figure>
+</div></header>
+<section class="band"><div class="wrap stats"><div><strong>160 ms</strong><span>to detect a cut motor from hover</span></div><div><strong>&lt; 250 ms</strong><span>even when already tilted or turning</span></div><div><strong>≈0.5 m/s</strong><span>touchdown on three motors (sim)</span></div><div><strong>2nd</strong><span>place, representing IIT Bombay</span></div></div></section>
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#why">Why it's hard</a><a href="#detect">Spotting the failure</a><a href="#control">Flying on three motors</a><a href="#px4">Fitting it into PX4</a><a href="#results">Results</a><a href="#open">Limits and next steps</a><a href="#mine">Team and my part</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>A standard quadrotor can't survive losing a motor. It flips and falls, which is dangerous over people. ideaForge's problem for Inter-IIT Tech Meet 13.0 asked teams to make an ordinary quadrotor recover after one motor fails, within these constraints:</p>
+<ul><li>A standard quad: no reversible props, tilting arms or servos</li><li>Only the usual sensors: accelerometer, gyroscope, magnetometer, barometer and GPS. No ESC feedback telling you a motor has stopped.</li><li>The open-source PX4 autopilot, tested in Gazebo with the IRIS model, with bonus credit for real flights</li></ul>
+<p>Grading covered how fast and reliably the failure was detected, what the vehicle did next (controlled landing, stable hover, or hover and return home), and the quality of the code and report. <a href="https://criticic.github.io/InterIIT-TechMeet-Problem-Statements/InterIIT_Tech_Meet_PDFs/2024_HighPrep_ideaForge.pdf">Problem statement ↗</a></p>
+</section>
+
+<section id="why"><h2>Why it's hard</h2>
+<p>A quadrotor has six ways to move but only four motors. It gets around this by tilting: roll and pitch move it sideways, and the balance between the two spinning directions sets its heading (yaw). With one motor gone, it can no longer control all of roll, pitch, yaw and climb at once. Since roll and pitch are how it moves around, the only thing to give up is <b>yaw</b>. After the failure, the drone spins continuously about its thrust axis, and the controller has to fly it while it spins.</p>
+<p>Speed matters too. Every few milliseconds before the controller takes over, the drone tilts further. Past a certain angle the usual small-angle assumptions break down and it can flip.</p>
+</section>
+
+<section id="detect"><h2>Spotting the failure</h2>
+<p>Without ESC feedback, the only evidence is how the drone moves. We estimate how effective each motor is: 1 means healthy, 0 means it produces nothing. A Kalman filter compares the commanded motor inputs with the measured angular and vertical accelerations, following van Schijndel et al. (2023). A statistical test then turns each motor's estimate into a probability of failure.</p>
+<ul>
+<li>A motor is declared failed when its probability passes 0.9999 and stays there for a minimum number of steps, which keeps one noisy sample from triggering a false alarm.</li>
+<li>Real sensor data was much noisier than simulation, so we low-pass filter the accelerations before they enter the filter. The noise covariances were tuned offline in MATLAB on logged flights from our drone, then used onboard.</li>
+<li>An earlier version (a two-stage filter over the full 12-state model) worked in hover but broke down when the drone was already tilted or turning. The final filter has only 4 states and needs no linearisation.</li>
+</ul>
+<figure class="narrow"><img src="../assets/fault-tolerant/detection.jpg" alt="Failure probabilities of four motors over time: motor 1's probability rises to 1 within 160 milliseconds of failure injection while the others fall back" loading="lazy"><figcaption>Motor 1 is cut while hovering. Its failure probability (purple) reaches the threshold 160 ms later. The others rise briefly, then fall back, so the failed motor is clearly singled out.</figcaption></figure>
+<p>From hover, detection took 160 ms. During that time roll and pitch moved by less than 10° and the drone lost under 2 cm of height. With the drone already tilted (up to 0.46 rad) or turning (up to 2.5 rad/s), detection stayed under 250 ms and found the right motor.</p>
+</section>
+
+<section id="control"><h2>Flying on three motors</h2>
+<p>The controller is based on <b>primary-axis nonlinear dynamic inversion (PA + NDI)</b> from Sun et al. (2021). Instead of holding a full attitude, which three motors can't do, it controls only the direction the thrust points, the "primary axis", and lets the drone spin around it.</p>
+<ul>
+<li><b>Outer loop (50 Hz).</b> A PD controller on position and velocity error gives the acceleration the drone needs, and so the direction the thrust should point.</li>
+<li><b>Inner loop.</b> It compares that direction with a thrust axis fixed in the body, tilted slightly away from the failed motor, and computes the roll and pitch torques that bring them together. The small tilt makes the drone wobble a little but keeps the spin rate bounded.</li>
+<li><b>Allocation.</b> Remove yaw torque and the failed motor from the motor-mixing matrix. That leaves a 3×3 matrix to invert, mapping thrust and roll and pitch torque onto the three working motors.</li>
+</ul>
+<p>Two practical details mattered. Tracking is aimed at a point on the drone that holds still better than its centre of mass while it spins. And a pilot can still fly it by RC after the failure, with the heading locked.</p>
+</section>
+
+<section id="px4"><h2>Fitting it into PX4</h2>
+<p>We wanted normal flight to stay exactly as stock PX4 flies it, so we added three new modules and changed existing ones as little as possible:</p>
+<ul>
+<li><b>failure_simulator</b> cuts a chosen motor on command. It works the same in simulation and from the console on real hardware.</li>
+<li><b>motor_failure_detector</b> runs the estimator at 250 Hz and announces which motor failed.</li>
+<li><b>mc_failure_controller</b> takes over when a failure is detected and failure control is enabled. It reads PX4's own position setpoints, so takeoff, landing and waypoint missions from QGroundControl keep working without changes.</li>
+</ul>
+<p>Detection only starts a short while after takeoff, because the sensor spike at takeoff looks like a failure. There is also a manual override so a safety pilot can take back control during hardware tests.</p>
+<figure class="narrow"><img src="../assets/fault-tolerant/hardware-drone.jpg" alt="The team's X-frame quadrotor with three-blade 7 inch propellers seen from above" loading="lazy"><figcaption>Our test quadrotor: 8-inch X frame, Pixhawk Cube Orange, 7-inch three-blade props, 6S battery. We measured its inertia with pendulum swing tests, and flew it inside a 20 × 20 × 20 ft net.</figcaption></figure>
+</section>
+
+<section id="results"><h2>Results</h2>
+<p><b>Hover.</b> After a motor is cut in Gazebo (SITL), the altitude dips and then recovers to within 5% of the target (about 1 m) in 12.2 s. Heading is given up as planned, and the drone spins continuously, but roll and pitch stay bounded.</p>
+<div class="gallery"><figure><img src="../assets/fault-tolerant/yaw_vs_time.jpg" alt="Yaw angle constant before failure, then sweeping through plus and minus 180 degrees continuously" loading="lazy"><figcaption>Heading before and after the failure: steady, then spinning freely, the axis the controller gives up.</figcaption></figure><figure><img src="../assets/fault-tolerant/pitch_roll.jpg" alt="Pitch and roll near zero before failure, then oscillating within bounded limits" loading="lazy"><figcaption>Roll and pitch wobble once the drone spins, but stay bounded.</figcaption></figure></div>
+<p><b>Landing.</b> The drone touched down at about 0.5 m/s on three motors, compared with about 0.4 m/s for stock PX4 on four.</p>
+<p><b>Navigation.</b> With a motor cut, the drone flew a waypoint mission from QGroundControl and stayed within 1.75 m of the moving setpoint throughout. Altitude was slightly undershot.</p>
+<figure class="narrow"><img src="../assets/fault-tolerant/nav_x_vs_y.jpg" alt="Top-down view of the actual path closely following an L-shaped setpoint path after motor failure" loading="lazy"><figcaption>Top-down view of a waypoint mission flown after the failure. The actual path (blue) wobbles, because the drone is spinning, but follows the setpoint (dashed).</figcaption></figure>
+<p>We placed <b>1st runner-up</b> (2nd overall) for IIT Bombay.</p>
+</section>
+
+<section id="open"><h2>Limits and next steps</h2>
+<ul>
+<li>Detection was tested on our hardware. The controller's hover, landing and navigation results above come from Gazebo simulation.</li>
+<li>Only complete failure of one motor is handled. Partial damage, like a chipped blade, and multiple failures are the natural next steps.</li>
+<li>Our derivation of the roll and pitch torque commands doesn't exactly match the expressions in the paper we followed, probably because of different sign conventions. We used our version, which behaved correctly.</li>
+</ul>
+</section>
+
+<section id="mine"><h2>Team and my part</h2>
+<p>This was a team effort for Inter-IIT Tech Meet 13.0. I worked on the fault-tolerant controller and helped present it to ideaForge's CTO and co-founders.</p>
+</section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>PX4</span><span>Pixhawk Cube Orange</span><span>Kalman filtering</span><span>Nonlinear dynamic inversion</span><span>Gazebo SITL</span><span>QGroundControl</span><span>MATLAB</span><span>C++</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="ice-cone-planning.html"><small>Previous project</small><b>Safe motion planning for car-like robots in cluttered environments</b></a><a href="delta-wing-rock.html"><small>Next project</small><b>Adaptive control of delta-wing rock</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+
+</body></html>

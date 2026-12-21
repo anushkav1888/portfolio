@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EKF localisation and trajectory tracking on a TurtleBot · Anushka Verma</title>
+<meta name="description" content="Estimating where a small robot is from noisy distances to three landmarks, and steering it along a Lissajous curve, in simulation and on a real TurtleBot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.phero figure svg{display:block;width:100%;height:auto}
+.prose figure img{background:#fff;border-radius:10px}
+.prose figure.narrow img{max-width:600px}
+.inputs{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px}
+.inputs th,.inputs td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.inputs th{font-weight:600}
+</style>
+<style>.vid{position:relative;display:block;border-radius:12px;overflow:hidden;text-decoration:none;background:#000}.vid img{display:block;width:100%;opacity:.85;transition:opacity .2s}.vid:hover img{opacity:1}.vid .play{position:absolute;left:50%;top:45%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.65)}.vid .play::after{content:"";position:absolute;left:25px;top:19px;border-style:solid;border-width:13px 0 13px 20px;border-color:transparent transparent transparent #fff}.vid .vcap{position:absolute;left:0;right:0;bottom:0;padding:.6rem .9rem;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-weight:600;font-size:15px}</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>EKF localisation and trajectory tracking on a TurtleBot</h1><p class="tag">A small robot only knows its noisy distances to three landmarks. We fused them with its motion model in an extended Kalman filter, then used the estimate to steer it along looping Lissajous curves, first in Gazebo and then on a real TurtleBot 3 in the lab.</p><div class="chips"><span>IIT Bombay · SC 649</span><span>Prof. Leena Vachhani</span><span>Aug – Nov 2024</span><span>Group 12</span></div><div class="chips"><a class="lk" href="https://drive.google.com/file/d/1hEEwdBr5WeXtYHYm0OQZJQwRDgHOUk-2/view">Hardware video ↗</a><a class="lk" href="https://drive.google.com/file/d/10zwUeWjhF6Rv1X01-DE6HRYM7phpRWpL/view?usp=sharing">All runs ↗</a></div></div>
+ <figure><svg viewBox="0 0 320 180" role="img" aria-label="A small mobile robot tracking a figure-eight Lissajous path under motion-capture cameras"><defs><linearGradient id="bg_tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1220"/><stop offset="1" stop-color="#4a2228"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg_tb)"/><path d="M160.0 92.0 L165.8 97.4 L171.5 102.8 L177.2 108.1 L182.9 113.2 L188.5 118.0 L194.0 122.6 L199.4 126.8 L204.7 130.6 L209.9 134.1 L215.0 137.0 L219.9 139.5 L224.7 141.5 L229.2 142.9 L233.6 143.7 L237.8 144.0 L241.7 143.7 L245.5 142.9 L249.0 141.5 L252.3 139.5 L255.3 137.0 L258.0 134.1 L260.5 130.6 L262.7 126.8 L264.6 122.6 L266.3 118.0 L267.6 113.2 L268.6 108.1 L269.4 102.8 L269.8 97.4 L270.0 92.0 L269.8 86.6 L269.4 81.2 L268.6 75.9 L267.6 70.8 L266.3 66.0 L264.6 61.4 L262.7 57.2 L260.5 53.4 L258.0 49.9 L255.3 47.0 L252.3 44.5 L249.0 42.5 L245.5 41.1 L241.7 40.3 L237.8 40.0 L233.6 40.3 L229.2 41.1 L224.7 42.5 L219.9 44.5 L215.0 47.0 L209.9 49.9 L204.7 53.4 L199.4 57.2 L194.0 61.4 L188.5 66.0 L182.9 70.8 L177.2 75.9 L171.5 81.2 L165.8 86.6 L160.0 92.0 L154.2 97.4 L148.5 102.8 L142.8 108.1 L137.1 113.2 L131.5 118.0 L126.0 122.6 L120.6 126.8 L115.3 130.6 L110.1 134.1 L105.0 137.0 L100.1 139.5 L95.3 141.5 L90.8 142.9 L86.4 143.7 L82.2 144.0 L78.3 143.7 L74.5 142.9 L71.0 141.5 L67.7 139.5 L64.7 137.0 L62.0 134.1 L59.5 130.6 L57.3 126.8 L55.4 122.6 L53.7 118.0 L52.4 113.2 L51.4 108.1 L50.6 102.8 L50.2 97.4 L50.0 92.0 L50.2 86.6 L50.6 81.2 L51.4 75.9 L52.4 70.8 L53.7 66.0 L55.4 61.4 L57.3 57.2 L59.5 53.4 L62.0 49.9 L64.7 47.0 L67.7 44.5 L71.0 42.5 L74.5 41.1 L78.3 40.3 L82.2 40.0 L86.4 40.3 L90.8 41.1 L95.3 42.5 L100.1 44.5 L105.0 47.0 L110.1 49.9 L115.3 53.4 L120.6 57.2 L126.0 61.4 L131.5 66.0 L137.1 70.8 L142.8 75.9 L148.5 81.2 L154.2 86.6 L160.0 92.0" fill="none" stroke="#86c8ff" stroke-width="2" stroke-dasharray="5 4"/><g transform="translate(20 20)"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#ffffff33"/><circle r="2.5" fill="#f07a4f"/></g><g transform="translate(300 20)"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#ffffff33"/><circle r="2.5" fill="#f07a4f"/></g><g transform="translate(20 162)"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#ffffff33"/><circle r="2.5" fill="#f07a4f"/></g><g transform="translate(300 162)"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#ffffff33"/><circle r="2.5" fill="#f07a4f"/></g><circle cx="222.1" cy="140.5" r="11" fill="#f1e9e4"/><circle cx="222.1" cy="140.5" r="4" fill="#2a1a1f"/><line x1="222.1" y1="140.5" x2="236.1" y2="144.5" stroke="#f07a4f" stroke-width="2.5"/></svg></figure>
+</div></header>
+<style>.chips a.lk{font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;background:#fff;color:#2a1520;text-decoration:none}.chips a.lk+a.lk{background:transparent;color:#fff;border:1.5px solid #ffffff80}</style>
+
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#ekf">The filter</a><a href="#tuning">Tuning Q and R</a><a href="#control">The controller</a><a href="#results">Results</a><a href="#videos">Videos</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>A TurtleBot 3 is a small differential-drive robot. You command a forward speed \(u_1\) and a turning rate \(u_2\), and it moves as</p>
+\[\dot x=u_1\cos\theta,\qquad \dot y=u_1\sin\theta,\qquad \dot\theta=u_2\]
+<p>It doesn't know its position directly. All it gets are noisy distances \(d_1,d_2,d_3\) to three fixed landmarks (trilateration). The task: estimate the pose \((x,y,\theta)\) well enough to follow a reference path</p>
+\[x_r=A\sin(at+\delta),\qquad y_r=B\sin(bt)\]
+<p>With \(A=B\) and \(a=b\), the phase offset \(\delta\) sets the shape. At 90° the path is a circle, at 0° it shrinks to a straight line traced back and forth, and anything in between is an ellipse.</p>
+</section>
+
+<section id="ekf"><h2>The filter</h2>
+<p>Each step of the extended Kalman filter has two halves:</p>
+<ul>
+<li><b>Predict.</b> Push the pose forward with the motion model and the commanded speeds. The model is nonlinear in \(\theta\), so the covariance is propagated with its Jacobian:
+\[F=\begin{bmatrix}1&0&-\Delta t\,u_1\sin\theta\\0&1&\Delta t\,u_1\cos\theta\\0&0&1\end{bmatrix}\]</li>
+<li><b>Correct.</b> Predict the three landmark distances from the predicted pose and compare them with the measured ones. The Kalman gain \(K=PH^\top S^{-1}\) decides how far to move the estimate towards the measurement.</li>
+</ul>
+<figure class="narrow"><img src="../assets/turtlebot/ekf-estimate.jpg" alt="Robot path from three sources: a jagged noisy pose, odometry, and a smooth EKF estimate following it" loading="lazy"><figcaption>One stretch of a run, in metres. The pose from noisy distances (blue) is jagged, while the EKF estimate (green) runs smoothly alongside odometry (red).</figcaption></figure>
+</section>
+
+<section id="tuning"><h2>Tuning Q and R</h2>
+<p>Two matrices set how much the filter trusts each half. R is the measurement noise, and a smaller R means more trust in the distances. Q is the process noise, and a larger Q means the filter reacts faster to changes but passes more noise through.</p>
+<table class="inputs"><tr><th></th><th>Simulation</th><th>Hardware</th></tr>
+<tr><td>Q</td><td>0.002 I</td><td>0.1 I</td></tr>
+<tr><td>R</td><td>0.1 I</td><td>0.1 I</td></tr>
+<tr><td>Δt</td><td>0.1 s</td><td>0.1 s</td></tr></table>
+<p>R was set to the noise variance actually added to the measurements. Q had to go up 50× on hardware: the real robot changes speed suddenly, and with measurements arriving only every 0.1 s, the uncertainty between updates grows and the corrections overshoot. A larger Q lets the filter keep up, at the cost of a less smooth estimate than in simulation.</p>
+</section>
+
+<section id="control"><h2>The controller</h2>
+<p>A homing controller chases a moving waypoint on the reference curve:</p>
+<ul>
+<li><b>Heading.</b> A proportional law turns the robot towards the waypoint: \(\omega=K(\theta_{goal}-\theta)\), with \(\theta_{goal}=\tan^{-1}\frac{y_{goal}-y}{x_{goal}-x}\).</li>
+<li><b>Speed.</b> A PID law on the distance to the waypoint sets the forward speed.</li>
+</ul>
+<p>The gains were tuned for low tracking error: \(K_p=0.6\), \(K_i=0.03\), \(K_d=0.08\) and \(K=0.89\). We ran the curves slowly (\(a=b=0.1\)). At \(a=1\) the waypoint moved faster than the robot could follow, and the tracking error shot up.</p>
+</section>
+
+<section id="results"><h2>Results</h2>
+<p>We measured mean squared tracking error for several phase offsets, in Gazebo and on the real robot, with the pose taken either from the robot's own odometry or from the Vicon motion-capture system.</p>
+<table class="inputs"><tr><th>δ</th><th>Gazebo</th><th>Hardware, odometry</th><th>Hardware, Vicon</th></tr>
+<tr><td>0° (line)</td><td>0.225</td><td>0.258</td><td>0.764</td></tr>
+<tr><td>30°</td><td>0.196</td><td>0.032</td><td>0.211</td></tr>
+<tr><td>60°</td><td>0.182</td><td>0.141</td><td>0.380</td></tr>
+<tr><td>90° (circle)</td><td>0.200</td><td>0.116</td><td>0.404</td></tr></table>
+<div class="gallery"><figure><img src="../assets/turtlebot/mse-hw-odom.png" alt="Hardware MSE against delta using odometry" loading="lazy"><figcaption>Hardware, pose from odometry.</figcaption></figure><figure><img src="../assets/turtlebot/mse-vicon.png" alt="Hardware MSE against delta using Vicon" loading="lazy"><figcaption>Hardware, pose from Vicon.</figcaption></figure></div>
+<ul>
+<li><b>δ = 0 is the hardest everywhere.</b> The line path reverses direction at each end, and a differential-drive robot can't turn on the spot fast enough.</li>
+<li><b>Both hardware curves have the same shape</b>, with the best result at 30°. The Vicon runs show higher error, because more noise entered the loop in that setup.</li>
+</ul>
+</section>
+
+<section id="videos"><h2>Videos</h2>
+<p>Our TurtleBot is the one with the orange sticker on top.</p>
+<div class="gallery">
+<figure><a class="vid" href="https://drive.google.com/file/d/1hEEwdBr5WeXtYHYm0OQZJQwRDgHOUk-2/view" target="_blank" rel="noopener"><img src="../assets/turtlebot/poster-vicon.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="vcap">Watch on Google Drive ↗</span></a><figcaption>Hardware run in the ARMS lab with Vicon feedback, tracking the curve with A = B = 1, a = b = 0.1, δ = 30°.</figcaption></figure>
+<figure><a class="vid" href="https://drive.google.com/file/d/1ggNKTyW61ovhw0-B6fFilJW2-VdKxXol/view" target="_blank" rel="noopener"><img src="../assets/turtlebot/poster-sim-vs-real.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="vcap">Watch on Google Drive ↗</span></a><figcaption>The same tracking task in simulation and in real time.</figcaption></figure>
+<figure><a class="vid" href="https://drive.google.com/file/d/18TdzFSakBYCnPLEzUbnLJNMMQva1WvF5/view" target="_blank" rel="noopener"><img src="../assets/turtlebot/poster-gazebo-delta.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="vcap">Watch on Google Drive ↗</span></a><figcaption>Gazebo runs for different phase offsets δ.</figcaption></figure>
+<figure><a class="vid" href="https://drive.google.com/file/d/1QeQyWmLGngkdni36KhRHuozHpx4ilGtD/view" target="_blank" rel="noopener"><img src="../assets/turtlebot/poster-fast-a.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="vcap">Watch on Google Drive ↗</span></a><figcaption>Why we slowed down: at a = 1 the waypoint outruns the robot and the error grows.</figcaption></figure>
+</div>
+<p><a href="https://drive.google.com/file/d/10zwUeWjhF6Rv1X01-DE6HRYM7phpRWpL/view?usp=sharing">All hardware runs for different δ ↗</a></p>
+</section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>Extended Kalman filter</span><span>Trilateration</span><span>ROS</span><span>Gazebo</span><span>TurtleBot 3</span><span>Vicon</span><span>PID control</span><span>Python</span><span>PlotJuggler</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="delta-wing-rock.html"><small>Previous project</small><b>Adaptive control of delta-wing rock</b></a><span></span></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</body></html>

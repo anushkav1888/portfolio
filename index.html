@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anushka Verma</title>
+<meta name="description" content="Anushka Verma — MS student in Aeronautics & Astronautics at Stanford working on safe autonomy, control and perception for aerial and ground robots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#141016);--ink:light-dark(#1b1418,#f1e9e4);--mute:light-dark(#5e5258,#b5a8a6);
+ --line:light-dark(#eadfd9,#2d2429);--card:light-dark(#fbf6f3,#1c161b);
+ --rust:light-dark(#b23f1e,#f07a4f);--sky:light-dark(#1d6fb3,#86c8ff);
+ --night:#1b1220;--dust:#e9a074}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:28px}
+h3{font-size:19px;font-weight:700}
+a{color:var(--rust);text-underline-offset:3px}
+p{margin:0}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+
+/* nav */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);
+ padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
+nav b{font-family:Archivo;color:#fff;font-size:17px;flex:none}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav .scroll a{flex:none;color:#e8d6cf;text-decoration:none;font-size:15px;padding:10px 10px;border-radius:8px}
+nav .scroll a:hover,nav .scroll a:focus-visible{background:#ffffff1a;color:#fff}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#1b1220 0%,#33192a 55%,#6e2e26 100%);color:#fff;position:relative;overflow:hidden;
+ margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(48px,7vw,104px));padding-bottom:clamp(48px,7vw,104px)}
+.hero .txt{position:relative;z-index:2;max-width:720px}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.01em}
+.hero .role{font-size:clamp(18px,2.2vw,22px);color:#f3d9cc;margin-top:14px}
+.hero .lede{font-size:18px;color:#f7e9e2;margin-top:18px;max-width:60ch}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+.links a.p{background:#fff;color:#2a1520}.links a.s{border:1.5px solid #ffffff80;color:#fff}
+.links a:hover{filter:brightness(1.08)}.links a:focus-visible{outline:3px solid #86c8ff;outline-offset:2px}
+.links svg{width:18px;height:18px;fill:currentColor}
+.hero .scene{display:block;width:calc(100% + 2*max(5vw,16px));margin-left:calc(-1*max(5vw,16px));height:clamp(240px,36vw,430px);margin-top:-10px}
+.scene text{font:600 15px "Source Sans 3",sans-serif}
+
+/* figures */
+.abt{columns:2 380px;column-gap:56px}
+.abt p{font-size:18px;line-height:1.7;margin:0 0 18px;break-inside:avoid}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px}
+.figs div{border-top:3px solid var(--rust);padding-top:14px}
+.figs strong{display:block;font:800 clamp(34px,4.4vw,48px)/1 Archivo;color:var(--ink)}
+.figs span{color:var(--mute);font-size:16px}
+
+/* entries */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px}
+.thumb{display:block;aspect-ratio:16/9;margin:-10px -10px 20px;border-radius:10px;overflow:hidden;background:#1b1220}
+.thumb img,.thumb svg,.thumb canvas{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.thumb.fit{background:#fff}.thumb.fit img{object-fit:contain;padding:6px}
+a.thumb:hover img,a.thumb:hover svg{transform:scale(1.04)}
+.alt .card{background:var(--bg)}
+.meta{color:var(--mute);font-size:15px;margin:4px 0 12px}
+.meta em{font-style:normal;color:var(--sky);font-weight:600}
+ul{margin:0;padding-left:1.15em}li{margin:6px 0}li::marker{color:var(--rust)}
+.hl{color:var(--rust);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--sky) 12%,transparent);color:var(--sky);font-weight:600}
+.card h3 a.tl{color:var(--ink);text-decoration:none}.card h3 a.tl:hover{color:var(--rust)}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600;font-size:15px}
+.plinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}.plinks a{font-weight:600;font-size:15px}
+
+/* timeline */
+.xp{display:grid;gap:0}
+.xp article{display:grid;grid-template-columns:170px minmax(0,1fr);gap:28px;padding:26px 0;border-top:1px solid var(--line)}
+.xp article:first-child{border-top:0;padding-top:0}
+.xp .when{color:var(--mute);font-size:15px;padding-top:3px}
+.xp .org{color:var(--rust);font-weight:600}
+@media(max-width:700px){.xp article{grid-template-columns:1fr;gap:6px}}
+
+/* pubs */
+.pubs{display:grid;gap:16px}
+.pub{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.pub:first-child{border-top:0}
+.pub .k{font:700 14px Archivo;color:var(--sky);padding-top:3px}
+.pub p{font-size:17px}.pub .v{color:var(--mute);font-size:15px;margin-top:4px}
+@media(max-width:600px){.pub{grid-template-columns:1fr;gap:4px}}
+
+/* awards */
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:10px 40px}
+.aw div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.aw b{color:var(--rust);font-family:Archivo}
+
+/* skills */
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:22px}
+.sk h3{font-size:16px;margin-bottom:10px}
+
+
+
+/* portrait */
+.hero .top{display:flex;align-items:center;justify-content:space-between;gap:clamp(28px,6vw,96px);position:relative;z-index:2}
+.hero .txt{flex:1 1 auto}
+.portrait{flex:none;width:clamp(200px,27vw,340px);aspect-ratio:1;border-radius:50%;padding:6px;background:linear-gradient(135deg,#86c8ff,#e9a074);box-shadow:0 18px 50px #0006}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #2a1520}
+.hero .now{margin-top:14px;font-size:16px;color:#f3d9cc}.hero .now b{color:#fff;font-weight:600}
+@media(max-width:760px){.hero .top{flex-direction:column-reverse;align-items:flex-start;gap:24px}.portrait{width:150px}}
+
+/* journey: wavy horizontal line, entries alternate above and below */
+.jw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto 80px auto}
+.jw>.jr{display:contents;list-style:none}
+.jw-line{grid-row:2;grid-column:1/-1;width:100%;height:80px;overflow:visible;pointer-events:none}
+.jw-line path{fill:none;stroke:var(--rust);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
+.jr li{position:relative;margin:0 7px;padding:14px 14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;--c:var(--rust)}
+.jr li::marker{content:none}
+.jr li:nth-child(odd){grid-row:1;align-self:end;margin-bottom:28px}
+.jr li:nth-child(even){grid-row:3;align-self:start;margin-top:28px}
+.jr li:nth-child(1){grid-column:1}.jr li:nth-child(2){grid-column:2}.jr li:nth-child(3){grid-column:3}.jr li:nth-child(4){grid-column:4}.jr li:nth-child(5){grid-column:5}.jr li:nth-child(6){grid-column:6}.jr li:nth-child(7){grid-column:7}
+.jr li::before{content:"";position:absolute;left:50%;width:2px;height:40px;background:var(--c);opacity:.5;transform:translateX(-1px)}
+.jr li::after{content:"";position:absolute;left:50%;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--c);box-sizing:border-box;z-index:1}
+.jr li:nth-child(odd)::before{top:100%}.jr li:nth-child(odd)::after{top:calc(100% + 40px);transform:translate(-50%,-50%)}
+.jr li:nth-child(even)::before{bottom:100%}.jr li:nth-child(even)::after{bottom:calc(100% + 40px);transform:translate(-50%,50%)}
+.jr time{display:block;font:800 15px Archivo;color:var(--ink)}
+.jr .k{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c);margin:6px 0 2px}
+.jr h3{font-size:16px;line-height:1.2}.jr p{color:var(--mute);font-size:14px;line-height:1.45;margin-top:6px}
+.jr .edu{--c:var(--sky)}.jr .edu::after{background:var(--sky)}
+.jr .work{--c:#b07a12}.jr .team{--c:var(--rust)}.jr .team::after{background:var(--rust)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .jr .work{--c:#e3b65a}}
+:root[data-theme=dark] .jr .work{--c:#e3b65a}
+@media(max-width:980px){
+ .jw{display:block}.jw-line{display:none}
+ .jw>.jr{display:grid;grid-template-columns:1fr;row-gap:14px;padding:0 0 0 30px;margin:0;position:relative}
+ .jr::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--line)}
+ .jr li:nth-child(n){grid-row:auto;grid-column:1;margin:0;align-self:auto}
+ .jr li:nth-child(n)::before{display:none}
+ .jr li:nth-child(n)::after{top:18px;bottom:auto;left:-31px;transform:none}
+}
+}
+/* hobbies */
+.hb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px}
+.hb .card{padding:22px}
+.hb svg{width:34px;height:34px;stroke:var(--rust);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.hb p{color:var(--mute);font-size:16px;margin-top:6px}
+
+
+/* themes chart */
+.sub{color:var(--mute);margin:-14px 0 24px;max-width:62ch}
+.mx-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px}
+.mx{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+.mx th,.mx td{border-bottom:1px solid var(--line);padding:0}
+.mx tbody th{text-align:left;font-weight:600;padding:10px 16px;white-space:nowrap}
+.mx tbody th a{color:var(--ink);text-decoration:none}.mx tbody th a:hover{color:var(--rust);text-decoration:underline}
+.mx tbody th small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.mx thead th button{all:unset;cursor:pointer;display:block;padding:14px 6px;font:700 13px Archivo;color:var(--mute);text-align:center;width:100%;box-sizing:border-box}
+.mx thead th button:hover,.mx thead th button:focus-visible{color:var(--rust)}
+.mx thead th button[aria-pressed=true]{color:#fff;background:var(--rust)}
+.mx td{text-align:center;width:9%}
+.mx td i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sky)}
+.mx tfoot th{text-align:left;padding:10px 16px;font-weight:600;color:var(--mute)}.mx tfoot td{padding:10px 0;color:var(--mute)}
+.mx tfoot{background:var(--card)}
+.mx tbody tr{transition:opacity .2s}
+.mx.on tbody tr{opacity:.28}.mx.on tbody tr.hit{opacity:1}
+.mx.on td.col{background:color-mix(in srgb,var(--rust) 9%,transparent)}.mx.on td.col i{background:var(--rust)}
+@media(prefers-reduced-motion:reduce){.thumb img,.thumb svg,.mx tbody tr{transition:none}}
+footer{background:var(--night);color:#e8d6cf}
+footer h2{color:#fff}
+footer p{max-width:60ch;color:#e8d6cf}
+footer .links{margin-top:22px}
+footer small{display:block;margin-top:40px;color:#a8928c;font-size:14px}
+</style>
+
+<nav><div class="wrap"><b>Anushka Verma</b><div class="scroll">
+<a href="#about">About</a><a href="#journey">Journey</a><a href="#map">Themes</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#awards">Awards</a><a href="#life">Beyond the lab</a><a href="#contact">Contact</a></div></div></nav>
+
+<header class="hero band"><div class="wrap">
+ <div class="top">
+ <div class="txt">
+  <h1>Hi, I’m Anushka.</h1>
+  <p class="role">MS student in Aeronautics &amp; Astronautics at Stanford</p>
+  <p class="lede">I work on robots that have to stay safe when the world doesn’t go to plan: drones, rovers and cars that keep going when a sensor is unsure or a motor gives out.</p>
+  <div class="links">
+   <a class="s" href="https://www.linkedin.com/in/anushka-verma-534084217/"><svg viewBox="0 0 16 16"><path d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.01Zm4.91 8.21V9.36c0-.22.02-.43.08-.59.18-.43.57-.88 1.23-.88.87 0 1.21.66 1.21 1.64v3.86h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.85.7-2.17 1.2V6.17h-2.4c.03.68 0 7.22 0 7.22h2.41Z"/></svg>LinkedIn</a>
+   <a class="s" href="mailto:anver@stanford.edu">anver@stanford.edu</a>
+  </div>
+ </div>
+ <div class="portrait"><img src="assets/anushka.jpg" alt="Portrait of Anushka Verma" width="720" height="720"></div>
+ </div>
+</div></header>
+
+<section class="band" id="about"><div class="wrap about">
+ <h2>A bit about me</h2>
+ <div class="abt">
+  <p>I can point to the moment I knew aerospace was for me. During an exchange program in the US, the summer I interned at Gulfstream, a sonic boom split the air and an F-22 ripped past close enough that I could smell its exhaust. I’d already chosen aerospace engineering at IIT Bombay by then, but that afternoon turned a choice into a conviction.</p>
+  <p>At IIT Bombay I drifted towards dynamics and control. The maths pulled me in first; what kept me there was how the same ideas work on almost anything that moves. I’ve since worked on fixed-wing aircraft, quadrotors, a Mars rover, legged robots and a hummingbird-inspired flapping-wing vehicle, and the question I keep coming back to is how you keep a machine inside its limits when things get uncertain.</p>
+  <p>The place I grew the most was the Mars Rover team. I joined as a junior designer, ended up leading a team of forty, wrote a lot of the rover’s autonomy code and took it to the desert in Utah. What stayed with me wasn’t the results so much as helping juniors find their feet and keeping everyone steady when things broke.</p>
+  <p>Now I’m at Stanford, working on how the layers of an autonomous system share responsibility for safety in Marco Pavone’s Autonomous Systems Lab and on helping aircraft find where they are while taxiing in Mykel Kochenderfer’s Intelligent Systems Lab. Eventually I’d like to spend some years in industry building autonomy that people rely on, and then come back to research.</p>
+ </div>
+</div></section>
+
+<section class="band" id="journey"><div class="wrap">
+ <h2>My journey</h2>
+ <div class="jw">
+ <ol class="jr">
+  <li class="edu"><time>2022 – 2026</time><div><span class="k">College</span><h3>IIT Bombay</h3><p>B.Tech (Honors) in Aerospace Engineering, with a minor in Systems &amp; Control.</p></div></li>
+  <li class="team"><time>2023 – 2026</time><div><span class="k">Team</span><h3>IIT Bombay Mars Rover Team</h3><p>Joined as a junior designer and went on to lead the autonomy team, taking the rover to Utah and the European Rover Challenge.</p></div></li>
+  <li class="work"><time>2023</time><div><span class="k">Internship</span><h3>CSIR-CSIO, Chandigarh</h3><p>Studied noise in inertial sensors and how it limits navigation.</p></div></li>
+  <li class="work"><time>2024</time><div><span class="k">Internship</span><h3>ISRO, Vikram Sarabhai Space Centre</h3><p>Worked with the CFD division on turbulence models for supersonic flow.</p></div></li>
+  <li class="work"><time>2025</time><div><span class="k">Internship</span><h3>Gulfstream Aerospace, Georgia</h3><p>A summer with the stress analysis team.</p></div></li>
+  <li class="work"><time>2026</time><div><span class="k">Internship</span><h3>Honda R&amp;D, Tochigi, Japan</h3><p>Combined driving video and vehicle signals to find important moments in driving data.</p></div></li>
+  <li class="edu"><time>2026 – 2028</time><div><span class="k">Grad school</span><h3>Stanford University</h3><p>MS in Aeronautics &amp; Astronautics, focused on robotics, controls and autonomy.</p></div></li>
+ </ol>
+ <svg class="jw-line" viewBox="0 0 700 80" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 56.5 L-16 53.5 L-12 50.3 L-8 47.0 L-4 43.5 L0 40.0 L4 36.5 L8 33.0 L12 29.7 L16 26.5 L20 23.5 L24 20.8 L28 18.4 L32 16.4 L36 14.7 L40 13.4 L44 12.5 L48 12.1 L52 12.1 L56 12.5 L60 13.4 L64 14.7 L68 16.4 L72 18.4 L76 20.8 L80 23.5 L84 26.5 L88 29.7 L92 33.0 L96 36.5 L100 40.0 L104 43.5 L108 47.0 L112 50.3 L116 53.5 L120 56.5 L124 59.2 L128 61.6 L132 63.6 L136 65.3 L140 66.6 L144 67.5 L148 67.9 L152 67.9 L156 67.5 L160 66.6 L164 65.3 L168 63.6 L172 61.6 L176 59.2 L180 56.5 L184 53.5 L188 50.3 L192 47.0 L196 43.5 L200 40.0 L204 36.5 L208 33.0 L212 29.7 L216 26.5 L220 23.5 L224 20.8 L228 18.4 L232 16.4 L236 14.7 L240 13.4 L244 12.5 L248 12.1 L252 12.1 L256 12.5 L260 13.4 L264 14.7 L268 16.4 L272 18.4 L276 20.8 L280 23.5 L284 26.5 L288 29.7 L292 33.0 L296 36.5 L300 40.0 L304 43.5 L308 47.0 L312 50.3 L316 53.5 L320 56.5 L324 59.2 L328 61.6 L332 63.6 L336 65.3 L340 66.6 L344 67.5 L348 67.9 L352 67.9 L356 67.5 L360 66.6 L364 65.3 L368 63.6 L372 61.6 L376 59.2 L380 56.5 L384 53.5 L388 50.3 L392 47.0 L396 43.5 L400 40.0 L404 36.5 L408 33.0 L412 29.7 L416 26.5 L420 23.5 L424 20.8 L428 18.4 L432 16.4 L436 14.7 L440 13.4 L444 12.5 L448 12.1 L452 12.1 L456 12.5 L460 13.4 L464 14.7 L468 16.4 L472 18.4 L476 20.8 L480 23.5 L484 26.5 L488 29.7 L492 33.0 L496 36.5 L500 40.0 L504 43.5 L508 47.0 L512 50.3 L516 53.5 L520 56.5 L524 59.2 L528 61.6 L532 63.6 L536 65.3 L540 66.6 L544 67.5 L548 67.9 L552 67.9 L556 67.5 L560 66.6 L564 65.3 L568 63.6 L572 61.6 L576 59.2 L580 56.5 L584 53.5 L588 50.3 L592 47.0 L596 43.5 L600 40.0 L604 36.5 L608 33.0 L612 29.7 L616 26.5 L620 23.5 L624 20.8 L628 18.4 L632 16.4 L636 14.7 L640 13.4 L644 12.5 L648 12.1 L652 12.1 L656 12.5 L660 13.4 L664 14.7 L668 16.4 L672 18.4 L676 20.8 L680 23.5 L684 26.5 L688 29.7 L692 33.0 L696 36.5 L700 40.0 L704 43.5 L708 47.0 L712 50.3 L716 53.5 L720 56.5"/></svg>
+</div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+ <h2>What each project touches</h2>
+ <p class="sub">Most of my projects mix several of these. Pick a theme to see which projects it runs through.</p>
+ <div class="mx-wrap"><table class="mx">
+  <thead><tr><th></th><th scope="col"><button type="button" data-c="0">Control</button></th><th scope="col"><button type="button" data-c="1">Safety</button></th><th scope="col"><button type="button" data-c="2">Planning</button></th><th scope="col"><button type="button" data-c="3">Estimation</button></th><th scope="col"><button type="button" data-c="4">Perception</button></th><th scope="col"><button type="button" data-c="5">Learning</button></th><th scope="col"><button type="button" data-c="6">Modelling</button></th><th scope="col"><button type="button" data-c="7">Hardware</button></th></tr></thead>
+  <tbody>
+<tr data-c="1 4 5"><th scope="row"><a href="projects/drone-safety.html">Safety Handshakes for layered autonomy</a><small>Drone</small></th><td data-c="0"></td><td data-c="1"><i title="yes"></i></td><td data-c="2"></td><td data-c="3"></td><td data-c="4"><i title="yes"></i></td><td data-c="5"><i title="yes"></i></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="3 4 5"><th scope="row"><a href="projects/visualtaxi.html">Vision-based aircraft taxi localization</a><small>Aircraft</small></th><td data-c="0"></td><td data-c="1"></td><td data-c="2"></td><td data-c="3"><i title="yes"></i></td><td data-c="4"><i title="yes"></i></td><td data-c="5"><i title="yes"></i></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="0 1 4"><th scope="row"><a href="projects/quadrotor-cbf.html">Keeping a target in view</a><small>Drone</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"><i title="yes"></i></td><td data-c="2"></td><td data-c="3"></td><td data-c="4"><i title="yes"></i></td><td data-c="5"></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="1 2 5"><th scope="row"><a href="projects/safe-navigation.html">Safe driving through an intersection</a><small>Car</small></th><td data-c="0"></td><td data-c="1"><i title="yes"></i></td><td data-c="2"><i title="yes"></i></td><td data-c="3"></td><td data-c="4"></td><td data-c="5"><i title="yes"></i></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="4 5"><th scope="row"><a href="projects/honda-adas.html">Multimodal ADAS scenario mining</a><small>Car</small></th><td data-c="0"></td><td data-c="1"></td><td data-c="2"></td><td data-c="3"></td><td data-c="4"><i title="yes"></i></td><td data-c="5"><i title="yes"></i></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="0 6"><th scope="row"><a href="projects/flapping-wing.html">Flapping-wing analysis and control</a><small>Flapping wing</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"></td><td data-c="2"></td><td data-c="3"></td><td data-c="4"></td><td data-c="5"></td><td data-c="6"><i title="yes"></i></td><td data-c="7"></td></tr>
+<tr data-c="2 3 4 7"><th scope="row"><a href="projects/mars-rover.html">Mars rover autonomy</a><small>Rover</small></th><td data-c="0"></td><td data-c="1"></td><td data-c="2"><i title="yes"></i></td><td data-c="3"><i title="yes"></i></td><td data-c="4"><i title="yes"></i></td><td data-c="5"></td><td data-c="6"></td><td data-c="7"><i title="yes"></i></td></tr>
+<tr data-c="0 1 3 7"><th scope="row"><a href="projects/fault-tolerant-quadrotor.html">Fault-tolerant quadrotor control after motor failure</a><small>Drone</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"><i title="yes"></i></td><td data-c="2"></td><td data-c="3"><i title="yes"></i></td><td data-c="4"></td><td data-c="5"></td><td data-c="6"></td><td data-c="7"><i title="yes"></i></td></tr>
+<tr data-c="0 1 2"><th scope="row"><a href="projects/ice-cone-planning.html">Safe motion planning for car-like robots in cluttered environments</a><small>Car-like robot</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"><i title="yes"></i></td><td data-c="2"><i title="yes"></i></td><td data-c="3"></td><td data-c="4"></td><td data-c="5"></td><td data-c="6"></td><td data-c="7"></td></tr>
+<tr data-c="0 6"><th scope="row"><a href="projects/delta-wing-rock.html">Delta-wing rock control</a><small>Aircraft</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"></td><td data-c="2"></td><td data-c="3"></td><td data-c="4"></td><td data-c="5"></td><td data-c="6"><i title="yes"></i></td><td data-c="7"></td></tr>
+<tr data-c="0 3 7"><th scope="row"><a href="projects/turtlebot-ekf.html">TurtleBot EKF localisation and tracking</a><small>Ground robot</small></th><td data-c="0"><i title="yes"></i></td><td data-c="1"></td><td data-c="2"></td><td data-c="3"><i title="yes"></i></td><td data-c="4"></td><td data-c="5"></td><td data-c="6"></td><td data-c="7"><i title="yes"></i></td></tr>
+  </tbody>
+  <tfoot><tr><th scope="row">Projects</th><td data-c="0"><b>6</b></td><td data-c="1"><b>5</b></td><td data-c="2"><b>3</b></td><td data-c="3"><b>4</b></td><td data-c="4"><b>5</b></td><td data-c="5"><b>4</b></td><td data-c="6"><b>2</b></td><td data-c="7"><b>3</b></td></tr></tfoot>
+ </table></div>
+</div></section>
+
+<section class="band alt" id="projects"><div class="wrap">
+ <h2>Projects</h2>
+ <div class="grid2" id="proj"></div>
+</div></section>
+
+<section class="band" id="experience"><div class="wrap">
+ <h2>Industry experience</h2>
+ <div class="xp" id="exp"></div>
+</div></section>
+
+<section class="band alt" id="publications"><div class="wrap">
+ <h2>Publications and patent</h2>
+ <div class="pubs" id="pubs"></div>
+</div></section>
+
+
+
+<section class="band" id="awards"><div class="wrap">
+ <h2>Awards and competitions</h2>
+ <div class="aw" id="aw"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Skills and coursework</h2>
+ <div class="sk" id="sk"></div>
+</div></section>
+
+<section class="band" id="life"><div class="wrap">
+ <h2>Beyond the lab</h2>
+ <div class="hb">
+  <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 22c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="16" cy="6" r="2"/><path d="M4 14l5-4 3 3 4-2"/></svg><h3>Distance swimming</h3><p>I like long swims. My longest so far is a little over 7 km without stopping.</p></div>
+  <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 9 8l4 7 3-4 6 10Z"/><path d="M7.5 11 9 13l1.5-2"/></svg><h3>Trekking</h3><p>I enjoy getting out on a trail, and once talked fifty classmates into a trek up Kalsubai.</p></div>
+  <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg><h3>Astronomy and maths</h3><p>I grew up doing astronomy and maths olympiads.</p></div>
+  <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5Z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/><path d="M22 8v6"/></svg><h3>Teaching</h3><p>I was a teaching assistant for first-year calculus, helping new students find their footing.</p></div>
+ </div>
+</div></section>
+
+<footer class="band" id="contact"><div class="wrap">
+ <h2>Get in touch</h2>
+ <p>I'm open to research collaborations and internships in GNC, robotics, autonomy and safety-critical control. Email is the fastest way to reach me: anver@stanford.edu</p>
+ <div class="links">
+  <a class="p" href="mailto:anver@stanford.edu">Email me</a>
+  <a class="s" href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a>
+ </div>
+ <small>© 2026 Anushka Verma</small>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const tags=a=>a?'<div class="tags">'+a.map(t=>'<span>'+t+'</span>').join('')+'</div>':'';
+const SV={"ice": "<canvas class=\"icesim\" width=\"640\" height=\"360\" role=\"img\" aria-label=\"Animation: a car-like robot fits an ice-cone into the free space its LiDAR sees, refitting it every scan as other cars move, until it reaches the goal\"></canvas>", "ftq": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A quadrotor with one failed motor spiralling down to a landing pad\"><defs><linearGradient id=\"bg_ftq\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_ftq)\"/><path d=\"M150 78 L157.9 83.0 L150.4 87.1 L141.6 89.0 L141.3 89.1 L154.0 89.8 L173.1 93.5 L184.6 100.5 L178.4 108.2 L157.6 112.9 L138.7 112.8 L139.0 109.9 L162.5 108.8 L194.5 113.3 L211.2 123.1 L198.4 133.4 L164.4 138.6 L135.5 136.5 L136.8 130.5 L171.5 127.8 L216.3 133.2 L237.7 145.8 L218.0 158.7 L170.6 164.3 L132.2 160.0 L135.0 151.1\" fill=\"none\" stroke=\"#86c8ff\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\" opacity=\".8\"/><ellipse cx=\"190\" cy=\"162\" rx=\"30\" ry=\"6\" fill=\"none\" stroke=\"#e9a074\" stroke-width=\"2\"/><text x=\"190\" y=\"166\" font-size=\"9\" fill=\"#e9a074\" text-anchor=\"middle\" font-family=\"Archivo\">H</text><line x1=\"150\" y1=\"78\" x2=\"120\" y2=\"60\" stroke=\"#f1e9e4\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"120\" cy=\"60\" rx=\"18\" ry=\"6\" fill=\"#86c8ff\" fill-opacity=\".35\" stroke=\"#86c8ff\"/><line x1=\"150\" y1=\"78\" x2=\"180\" y2=\"60\" stroke=\"#f1e9e4\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"180\" cy=\"60\" rx=\"18\" ry=\"6\" fill=\"none\" stroke=\"#f07a4f\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/><path d=\"M174 54 l12 12 M186 54 l-12 12\" stroke=\"#f07a4f\" stroke-width=\"2.5\"/><line x1=\"150\" y1=\"78\" x2=\"180\" y2=\"96\" stroke=\"#f1e9e4\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"180\" cy=\"96\" rx=\"18\" ry=\"6\" fill=\"#86c8ff\" fill-opacity=\".35\" stroke=\"#86c8ff\"/><line x1=\"150\" y1=\"78\" x2=\"120\" y2=\"96\" stroke=\"#f1e9e4\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"120\" cy=\"96\" rx=\"18\" ry=\"6\" fill=\"#86c8ff\" fill-opacity=\".35\" stroke=\"#86c8ff\"/><rect x=\"138\" y=\"71\" width=\"24\" height=\"14\" rx=\"5\" fill=\"#f1e9e4\"/><text x=\"236\" y=\"40\" font-size=\"12\" fill=\"#f07a4f\" font-family=\"Archivo\" font-weight=\"700\">motor out</text></svg>", "flap": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A flapping-wing vehicle with its wing stroke and a limit-cycle orbit\"><defs><linearGradient id=\"bg_flap\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_flap)\"/><g transform=\"translate(92 92)\"><ellipse rx=\"9\" ry=\"24\" fill=\"#f1e9e4\"/><circle cy=\"-28\" r=\"7\" fill=\"#f1e9e4\"/><path d=\"M0 -34 l0 -14\" stroke=\"#f1e9e4\" stroke-width=\"2\"/><path d=\"M6 -10 Q20.5 -66.4 37.1 -59.4 Q30 0 6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.125\" stroke=\"#86c8ff\" stroke-opacity=\"0.25\"/><path d=\"M-6 -10 Q-20.5 -66.4 -37.1 -59.4 Q-30 0 -6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.125\" stroke=\"#86c8ff\" stroke-opacity=\"0.25\"/><path d=\"M6 -10 Q54.4 -35.4 68.2 -15.7 Q30 0 6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.25\" stroke=\"#86c8ff\" stroke-opacity=\"0.5\"/><path d=\"M-6 -10 Q-54.4 -35.4 -68.2 -15.7 Q-30 0 -6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.25\" stroke=\"#86c8ff\" stroke-opacity=\"0.5\"/><path d=\"M6 -10 Q56.4 10.5 59.4 37.1 Q30 0 6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.5\" stroke=\"#86c8ff\" stroke-opacity=\"1\"/><path d=\"M-6 -10 Q-56.4 10.5 -59.4 37.1 Q-30 0 -6 4Z\" fill=\"#86c8ff\" fill-opacity=\"0.5\" stroke=\"#86c8ff\" stroke-opacity=\"1\"/></g><line x1=\"180\" y1=\"150\" x2=\"300\" y2=\"150\" stroke=\"#ffffff44\"/><line x1=\"186\" y1=\"40\" x2=\"186\" y2=\"156\" stroke=\"#ffffff44\"/><path d=\"M292.0 92.0 L291.8 95.8 L291.1 99.4 L289.9 102.9 L288.3 106.1 L286.3 109.0 L283.9 111.5 L281.1 113.7 L278.1 115.3 L274.7 116.6 L271.1 117.5 L267.3 117.9 L263.4 118.1 L259.4 118.0 L255.3 117.8 L251.2 117.4 L247.1 117.0 L243.1 116.6 L239.3 116.3 L235.6 116.1 L232.0 116.0 L228.6 116.1 L225.5 116.3 L222.6 116.6 L219.9 117.0 L217.5 117.4 L215.3 117.8 L213.4 118.0 L211.7 118.1 L210.2 117.9 L208.9 117.5 L207.8 116.6 L206.9 115.3 L206.1 113.7 L205.5 111.5 L205.0 109.0 L204.6 106.1 L204.3 102.9 L204.2 99.4 L204.0 95.8 L204.0 92.0 L204.0 88.2 L204.2 84.6 L204.3 81.1 L204.6 77.9 L205.0 75.0 L205.5 72.5 L206.1 70.3 L206.9 68.7 L207.8 67.4 L208.9 66.5 L210.2 66.1 L211.7 65.9 L213.4 66.0 L215.3 66.2 L217.5 66.6 L219.9 67.0 L222.6 67.4 L225.5 67.7 L228.6 67.9 L232.0 68.0 L235.6 67.9 L239.3 67.7 L243.1 67.4 L247.1 67.0 L251.2 66.6 L255.3 66.2 L259.4 66.0 L263.4 65.9 L267.3 66.1 L271.1 66.5 L274.7 67.4 L278.1 68.7 L281.1 70.3 L283.9 72.5 L286.3 75.0 L288.3 77.9 L289.9 81.1 L291.1 84.6 L291.8 88.2 L292.0 92.0\" fill=\"none\" stroke=\"#f07a4f\" stroke-width=\"2.2\"/><circle cx=\"292.0\" cy=\"92\" r=\"4.5\" fill=\"#e9a074\"/><text x=\"196\" y=\"36\" font-size=\"11\" fill=\"#e8d6cf\" font-family=\"Source Sans 3\">limit cycle</text></svg>", "delta": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A delta wing rocking in roll, with the oscillation dying out once adaptive control turns on\"><defs><linearGradient id=\"bg_delta\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_delta)\"/><g transform=\"translate(78 92) rotate(-14)\"><path d=\"M0 -40 L52 30 L-52 30 Z\" fill=\"#f1e9e4\"/><path d=\"M-52 30 L-26 30 L-30 20 Z M52 30 L26 30 L30 20 Z\" fill=\"#f07a4f\"/><path d=\"M0 -40 L0 30\" stroke=\"#b9aca6\" stroke-width=\"2\"/></g><path d=\"M60 40 A50 50 0 0 1 100 30\" fill=\"none\" stroke=\"#86c8ff\" stroke-width=\"1.5\"/><path d=\"M98 25 l4 5 -6 2\" fill=\"none\" stroke=\"#86c8ff\" stroke-width=\"1.5\"/><line x1=\"160\" y1=\"92\" x2=\"306\" y2=\"92\" stroke=\"#ffffff33\"/><path d=\"M160.0 92.0 L161.5 86.5 L163.0 81.1 L164.5 76.0 L166.0 71.2 L167.5 67.0 L169.0 63.3 L170.5 60.3 L172.0 58.1 L173.5 56.6 L175.0 56.0 L176.5 56.3 L178.0 57.4 L179.5 59.3 L181.0 61.9 L182.5 65.3 L184.0 69.4 L185.5 73.9 L187.0 78.9 L188.5 84.2 L190.0 89.7 L191.5 95.2 L193.0 100.7 L194.5 105.9 L196.0 110.8 L197.5 115.3 L199.0 119.2 L200.5 122.5 L202.0 125.1 L203.5 126.9 L205.0 127.8 L206.5 127.9 L208.0 127.2 L209.5 125.6 L211.0 123.3 L212.5 120.2 L214.0 116.4 L215.5 112.1 L217.0 107.2 L218.5 102.1 L220.0 96.6 L221.5 91.6 L223.0 88.8 L224.5 86.3 L226.0 83.9 L227.5 81.8 L229.0 80.1 L230.5 78.6 L232.0 77.6 L233.5 76.9 L235.0 76.6 L236.5 76.6 L238.0 77.0 L239.5 77.8 L241.0 78.8 L242.5 80.2 L244.0 81.8 L245.5 83.5 L247.0 85.4 L248.5 87.4 L250.0 89.4 L251.5 91.5 L253.0 93.5 L254.5 95.3 L256.0 97.1 L257.5 98.6 L259.0 100.0 L260.5 101.1 L262.0 102.0 L263.5 102.6 L265.0 102.9 L266.5 103.0 L268.0 102.8 L269.5 102.4 L271.0 101.7 L272.5 100.8 L274.0 99.8 L275.5 98.6 L277.0 97.3 L278.5 95.9 L280.0 94.4 L281.5 93.0 L283.0 91.6 L284.5 90.2 L286.0 88.9 L287.5 87.7 L289.0 86.7 L290.5 85.8 L292.0 85.1 L293.5 84.6 L295.0 84.3 L296.5 84.2 L298.0 84.2 L299.5 84.5 L301.0 84.9 L302.5 85.4 L304.0 86.1\" fill=\"none\" stroke=\"#86c8ff\" stroke-width=\"2.2\"/><line x1=\"220\" y1=\"40\" x2=\"220\" y2=\"150\" stroke=\"#e9a074\" stroke-dasharray=\"3 3\"/><text x=\"226\" y=\"150\" font-size=\"10\" fill=\"#e9a074\" font-family=\"Source Sans 3\">adaptive on</text><text x=\"164\" y=\"36\" font-size=\"11\" fill=\"#e8d6cf\" font-family=\"Source Sans 3\">roll angle</text></svg>", "tb": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A small mobile robot tracking a figure-eight Lissajous path under motion-capture cameras\"><defs><linearGradient id=\"bg_tb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_tb)\"/><path d=\"M160.0 92.0 L165.8 97.4 L171.5 102.8 L177.2 108.1 L182.9 113.2 L188.5 118.0 L194.0 122.6 L199.4 126.8 L204.7 130.6 L209.9 134.1 L215.0 137.0 L219.9 139.5 L224.7 141.5 L229.2 142.9 L233.6 143.7 L237.8 144.0 L241.7 143.7 L245.5 142.9 L249.0 141.5 L252.3 139.5 L255.3 137.0 L258.0 134.1 L260.5 130.6 L262.7 126.8 L264.6 122.6 L266.3 118.0 L267.6 113.2 L268.6 108.1 L269.4 102.8 L269.8 97.4 L270.0 92.0 L269.8 86.6 L269.4 81.2 L268.6 75.9 L267.6 70.8 L266.3 66.0 L264.6 61.4 L262.7 57.2 L260.5 53.4 L258.0 49.9 L255.3 47.0 L252.3 44.5 L249.0 42.5 L245.5 41.1 L241.7 40.3 L237.8 40.0 L233.6 40.3 L229.2 41.1 L224.7 42.5 L219.9 44.5 L215.0 47.0 L209.9 49.9 L204.7 53.4 L199.4 57.2 L194.0 61.4 L188.5 66.0 L182.9 70.8 L177.2 75.9 L171.5 81.2 L165.8 86.6 L160.0 92.0 L154.2 97.4 L148.5 102.8 L142.8 108.1 L137.1 113.2 L131.5 118.0 L126.0 122.6 L120.6 126.8 L115.3 130.6 L110.1 134.1 L105.0 137.0 L100.1 139.5 L95.3 141.5 L90.8 142.9 L86.4 143.7 L82.2 144.0 L78.3 143.7 L74.5 142.9 L71.0 141.5 L67.7 139.5 L64.7 137.0 L62.0 134.1 L59.5 130.6 L57.3 126.8 L55.4 122.6 L53.7 118.0 L52.4 113.2 L51.4 108.1 L50.6 102.8 L50.2 97.4 L50.0 92.0 L50.2 86.6 L50.6 81.2 L51.4 75.9 L52.4 70.8 L53.7 66.0 L55.4 61.4 L57.3 57.2 L59.5 53.4 L62.0 49.9 L64.7 47.0 L67.7 44.5 L71.0 42.5 L74.5 41.1 L78.3 40.3 L82.2 40.0 L86.4 40.3 L90.8 41.1 L95.3 42.5 L100.1 44.5 L105.0 47.0 L110.1 49.9 L115.3 53.4 L120.6 57.2 L126.0 61.4 L131.5 66.0 L137.1 70.8 L142.8 75.9 L148.5 81.2 L154.2 86.6 L160.0 92.0\" fill=\"none\" stroke=\"#86c8ff\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><g transform=\"translate(20 20)\"><rect x=\"-7\" y=\"-5\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#ffffff33\"/><circle r=\"2.5\" fill=\"#f07a4f\"/></g><g transform=\"translate(300 20)\"><rect x=\"-7\" y=\"-5\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#ffffff33\"/><circle r=\"2.5\" fill=\"#f07a4f\"/></g><g transform=\"translate(20 162)\"><rect x=\"-7\" y=\"-5\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#ffffff33\"/><circle r=\"2.5\" fill=\"#f07a4f\"/></g><g transform=\"translate(300 162)\"><rect x=\"-7\" y=\"-5\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#ffffff33\"/><circle r=\"2.5\" fill=\"#f07a4f\"/></g><circle cx=\"222.1\" cy=\"140.5\" r=\"11\" fill=\"#f1e9e4\"/><circle cx=\"222.1\" cy=\"140.5\" r=\"4\" fill=\"#2a1a1f\"/><line x1=\"222.1\" y1=\"140.5\" x2=\"236.1\" y2=\"144.5\" stroke=\"#f07a4f\" stroke-width=\"2.5\"/></svg>", "noz": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A rocket nozzle contour with characteristic lines across the flow\"><defs><linearGradient id=\"bg_noz\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_noz)\"/><path d=\"M20 50 Q50 58 60 62 L60.0 62.0 L70.0 55.9 L80.0 50.7 L90.0 46.3 L100.0 42.5 L110.0 39.4 L120.0 36.7 L130.0 34.5 L140.0 32.5 L150.0 30.9 L160.0 29.6 L170.0 28.4 L180.0 27.4 L190.0 26.6 L200.0 25.9 L210.0 25.3 L220.0 24.8 L230.0 24.4 L240.0 24.0 L250.0 23.7 L260.0 23.4 L270.0 23.2 L280.0 23.0 L280 157.0 L280.0 157.0 L270.0 156.8 L260.0 156.6 L250.0 156.3 L240.0 156.0 L230.0 155.6 L220.0 155.2 L210.0 154.7 L200.0 154.1 L190.0 153.4 L180.0 152.6 L170.0 151.6 L160.0 150.4 L150.0 149.1 L140.0 147.5 L130.0 145.5 L120.0 143.3 L110.0 140.6 L100.0 137.5 L90.0 133.7 L80.0 129.3 L70.0 124.1 L60.0 118.0 L60 118 Q50 122 20 130 Z\" fill=\"#ffffff14\" stroke=\"#f1e9e4\" stroke-width=\"2\"/><line x1=\"60\" y1=\"64\" x2=\"183.2\" y2=\"95.2\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><line x1=\"60\" y1=\"72\" x2=\"157.6\" y2=\"93.6\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><line x1=\"60\" y1=\"80\" x2=\"132.0\" y2=\"92.0\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><line x1=\"60\" y1=\"100\" x2=\"132.0\" y2=\"88.0\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><line x1=\"60\" y1=\"108\" x2=\"157.6\" y2=\"86.4\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><line x1=\"60\" y1=\"116\" x2=\"183.2\" y2=\"84.8\" stroke=\"#86c8ff\" stroke-opacity=\".7\" stroke-width=\"1\"/><path d=\"M60 90 L290 90\" stroke=\"#f07a4f\" stroke-dasharray=\"4 4\"/><path d=\"M290 70 l14 20 -14 20\" fill=\"none\" stroke=\"#e9a074\" stroke-width=\"2\"/></svg>", "web": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"A browser window showing a website layout\"><defs><linearGradient id=\"bg_web\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1220\"/><stop offset=\"1\" stop-color=\"#4a2228\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#bg_web)\"/><rect x=\"40\" y=\"22\" width=\"240\" height=\"140\" rx=\"8\" fill=\"#ffffff10\" stroke=\"#f1e9e4\" stroke-width=\"1.5\"/><path d=\"M40 40 H280\" stroke=\"#f1e9e4\" stroke-opacity=\".5\"/><circle cx=\"52\" cy=\"31\" r=\"3\" fill=\"#f07a4f\"/><circle cx=\"62\" cy=\"31\" r=\"3\" fill=\"#e9a074\"/><circle cx=\"72\" cy=\"31\" r=\"3\" fill=\"#86c8ff\"/><rect x=\"54\" y=\"52\" width=\"120\" height=\"12\" rx=\"3\" fill=\"#f1e9e4\"/><rect x=\"54\" y=\"70\" width=\"160\" height=\"6\" rx=\"3\" fill=\"#ffffff44\"/><rect x=\"54\" y=\"82\" width=\"140\" height=\"6\" rx=\"3\" fill=\"#ffffff44\"/><rect x=\"54\" y=\"100\" width=\"62\" height=\"46\" rx=\"5\" fill=\"#86c8ff\" fill-opacity=\".45\"/><rect x=\"126\" y=\"100\" width=\"62\" height=\"46\" rx=\"5\" fill=\"#f07a4f\" fill-opacity=\".45\"/><rect x=\"198\" y=\"100\" width=\"62\" height=\"46\" rx=\"5\" fill=\"#e9a074\" fill-opacity=\".45\"/></svg>"};
+const thumb=x=>{const inner=x.i?'<img src="assets/thumbs/'+x.i+'" alt="" loading="lazy"'+(x.ip?' style="object-position:'+x.ip+'"':'')+'>':x.v?SV[x.v]:'';if(!inner)return'';return x.s?'<a class="thumb'+(x.fit?' fit':'')+'" href="projects/'+x.s+'.html" tabindex="-1" aria-hidden="true">'+inner+'</a>':'<div class="thumb">'+inner+'</div>'};
+const card=x=>'<article class="card">'+thumb(x)+'<h3>'+(x.s?'<a class="tl" href="projects/'+x.s+'.html">'+x.t+'</a>':x.t)+'</h3><p class="meta">'+x.m+(x.d?'<br><em>'+x.d+'</em>':'')+'</p>'+li(x.b)+tags(x.g)+(x.L?'<p class="plinks">'+x.L.map(([l,u])=>'<a href="'+u+'">'+l+' ↗</a>').join('')+'</p>':'')+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read the full project →</a>':'')+'</article>';
+
+
+$('exp').innerHTML=[
+ {w:'Jun – Aug 2026',s:'honda-adas',o:'Honda R&D',r:'Data Scientist Intern, ADAS · Japan',b:[
+  'Multimodal ADAS scenario-mining pipeline over <span class="hl">100+ hours</span> of driving data and 31K+ annotated events, combining video and CAN signals for temporal event detection and retrieval',
+  'Synchronised CAN signals with video using optical flow, cross-correlation and stop-event matching',
+  'Fused 768-D VideoMAE and 128-D Transformer-CAN embeddings with cross-attention and gating in PyTorch; fusion raised mAP by <span class="hl">39.9%</span> over video alone',
+  'Sharpened temporal localisation with centerness, DIoU + Smooth L1 loss, rare-event sampling and visibility-aware training']},
+ {w:'May – Jul 2025',o:'Gulfstream Aerospace',r:'Innovation, Engineering & Flight Intern · Stress Analysis, Methods & Simulation · Georgia, USA',b:[
+  'Trained in linear static analysis with MSC Nastran and Patran; worked in CATIA V5, SmarTeam and GISBI',
+  'Processed strain-gauge imagery and curated fatigue datasets for G650 (F6) and G500 (F72) test articles for the Aircraft Structures Data Management platform',
+  'Migrated legacy stress-engineering memos to the Aircraft Information Retrieval system']},
+ {w:'Dec 2024',o:'Vikram Sarabhai Space Centre, ISRO',r:'R&D Intern · Computational Fluid Dynamics Division',b:[
+  'Validated Launder–Spalding wall functions in PraVaHa, ISRO’s parallel RANS solver, with the k-ε model against ANSYS Fluent for supersonic turbulent flow',
+  'Ran structured and unstructured meshes (Pointwise) and post-processed flow profiles in ParaView']},
+ {w:'Jun 2023 – Jan 2024',s:'csir-csio',o:'CSIR-CSIO, Chandigarh',r:'R&D Intern · Intelligent Machines and Communication Systems',b:[
+  'Classified gyroscope and accelerometer noise with Allan-variance analysis on four MEMS IMUs; found estimates need about 4 × 10⁴ samples to settle',
+  'Reproduced two online estimators and tested a higher-moment variant that reads noise terms at much shorter averaging times']},
+].map(x=>'<article><div class="when">'+x.w+'</div><div><h3>'+x.r.split(' · ')[0]+' · <span class="org">'+x.o+'</span></h3><p class="meta">'+x.r.split(' · ').slice(1).join(' · ')+'</p>'+li(x.b)+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read about this project →</a>':'')+'</div></article>').join('');
+
+$('pubs').innerHTML=[
+ ['Preprint','M. Ganai, J. Dao, F. R. Holt, <b>A. Verma</b>, J. I. Alora, R. B. Zadeh, C. Barrett and M. Pavone, “Safety Handshakes: Bidirectional Assurances for Hierarchical Embodied Systems”','arXiv:2612.27056, December 2026 · <a href="https://safety-handshakes.github.io/">Project website</a>','https://arxiv.org/abs/2612.27056'],
+ ['Conference','<b>A. Verma</b> and S. R. Kumar, “Hard Perception and Envelope Safety for Adaptive Quadrotor Control via Barrier Lyapunov and High-Order CBF Functions”','AIAA SciTech Forum 2027',''],
+ ['Conference','Annirudh K.P., <b>A. Verma</b> et al., “Design and Fabrication of Mars Rover Prototype”','5th Symposium on Space Educational Activities (SSEA), TUM, Germany, 2026','https://doi.org/10.14459/2026md1857591'],
+ ['Conference','V. Karthik, <b>A. Verma</b> and L. Vachhani, “Choreographing Safety: Planning via Ice-cone-Inspired Motion Sets of Feedback Controllers for Car-like Robots”','Int. Workshop on Robot Motion and Control (RoMoCo), Poznań, Poland, 2024','https://doi.org/10.1109/RoMoCo60539.2024.10604365'],
+ ['Patent','V. Karthik, <b>A. Verma</b> and L. Vachhani, “A Method and System for Controlling Real-Time Navigation of an Autonomous Vehicle”','Indian Patent Application 202521063130 A, filed Jul 2025, published Jul 18 2025',''],
+].map(([k,t,v,u])=>'<div class="pub"><span class="k">'+k+'</span><div><p>'+t+'</p><p class="v">'+v+(u?' · <a href="'+u+'">'+(u.includes('arxiv')?'arXiv':'DOI')+'</a>':'')+'</p></div></div>').join('');
+
+$('proj').innerHTML=[
+ {s:'drone-safety',i:'drone-safety.jpg',ip:'50% 40%',t:'Safety Handshakes: coordinating safety across an autonomy stack',L:[['Paper on arXiv','https://arxiv.org/abs/2612.27056'],['Project website','https://safety-handshakes.github.io/']],m:'Stanford Autonomous Systems Lab · Prof. Marco Pavone',d:'Sep 2026 – present',b:[
+  'Layered guardians pass versioned safety contracts from vision-language hazard detection to a real-time CBF safety filter that enforces collision avoidance and keep-out zones',
+  'Closed-loop CARLA/AirSim testbed with procedural scenes and dynamic hazards; across <span class="hl">928 scored flights</span> the full system entered a hazard in 2.9%, against about 37% for weakened variants, with <span class="hl">88% zero-shot recall</span> of unseen hazard types'],g:['JAX','CBF','VLM','CARLA','AirSim']},
+ {s:'visualtaxi',i:'visualtaxi.jpg',ip:'40% 60%',t:'Vision-based aircraft taxi localization',m:'Stanford Intelligent Systems Lab · Prof. Mykel Kochenderfer',d:'Sep 2026 – present',b:[
+  'Works out where a taxiing aircraft is on the airport using one forward camera and the airport map, as a position source that doesn’t depend on GPS',
+  'Flattens the camera view onto the ground, compares it with the map, and keeps a running belief along the route so the system can say how sure it is. In simulation the typical along-track error is about half a metre'],g:['Particle filter','EKF','U-Net','ViT']},
+ {s:'quadrotor-cbf',i:'quadrotor-cbf.jpg',fit:1,t:'Keeping a target in view: the perception trap',m:'IIT Bombay → Stanford · Prof. Shashi Ranjan Kumar',d:'2025 – 2026 · AIAA SciTech 2027',b:[
+  'Perception-aware adaptive quadrotor controller: barrier-Lyapunov backstepping, gated mass adaptation and a relative-degree-two visibility HOCBF in a closed-form QP',
+  'Found and proved a <span class="hl">perception trap</span>, where visibility-preserving thrust pushes the vehicle away, and designed a path governor that prevents it: <span class="hl">0.6% divergence against 57.8%</span> on 500 held-out Monte Carlo runs'],g:['HOCBF','BLF','Adaptive control','QP']},
+ {s:'safe-navigation',i:'safe-navigation.jpg',t:'Safe driving through a busy intersection',m:'Stanford CS238 · with S. Kundurthy and A. Agarwal',d:'Autumn 2026',b:[
+  'Built the model-based approach: crash-rich exploration data, a 5-member probabilistic ensemble dynamics model, and risk-averse CEM MPC',
+  '<span class="hl">97.3% safe completions</span> with 1.0% collisions on 160 held-out scenarios, against 65–83% for behaviour cloning and PPO; training on expert data instead drops it to 46.9%'],g:['MPC','Ensembles','PyTorch','MetaDrive']},
+ {s:'flapping-wing',v:'flap',t:'Analysis and control of a flapping-wing aerial vehicle',m:'Bachelor’s honours thesis · Prof. Shashi Ranjan Kumar',d:'Jan – Dec 2025 · Undergraduate Research Award II',b:[
+  'Simscape Multibody model of a 26 g, 25 Hz flapping-wing vehicle; mapped how its four wing inputs drive thrust and torques, and found the mapping changes sign between flight regimes',
+  'Phase-binned linearisation showed yaw authority sits in a few narrow windows of each wingbeat; designed phase-gated actuation and certified stability with transverse-contraction LMIs'],g:['Simscape','Floquet / Poincaré','LMI']},
+ {s:'ice-cone-planning',v:'ice',L:[['Paper','https://doi.org/10.1109/RoMoCo60539.2024.10604365'],['Simulation video','https://youtu.be/LRf-sf4wj3I']],t:'Safe motion planning for car-like robots in cluttered environments',m:'IIT Bombay · Prof. Leena Vachhani',d:'Oct 2023 – Mar 2024 · RoMoCo 2024 + patent',b:[
+  'Chains the ice-cone motion sets of a bounded feedback controller, choosing each next waypoint from live LiDAR data instead of precomputed trajectories',
+  'Front-wheel-driven bicycle model; tested at a busy intersection with recorded traffic and in ROS with CAT Vehicles, at about 8 ms per control step'],g:['ROS 2','Motion planning']},
+ {s:'mars-rover',i:'mars-rover.jpg',ip:'50% 30%',t:'IIT Bombay Mars Rover Team',m:'Team lead (2025–26) · autonomy, 40+ members',d:'Jan 2023 – Feb 2026',b:[
+  'Led a <span class="hl">30+ node ROS 2</span> autonomy stack for a six-wheel rover with a robotic arm and science modules',
+  'Nav2 planner, controller and behaviour servers with tuned costmaps; EKF fusion of LiDAR, IMU, RGB-D odometry and wheel encoders',
+  'Object search across 1,250 m² validated with RTAB-Map SLAM; simulation in Gazebo and Unity',
+  '2nd at the European Rover Challenge 2025 · 22nd of 102 at URC 2024, Utah'],g:['ROS 2','Nav2','RTAB-Map','Gazebo']},
+
+ {s:'fault-tolerant-quadrotor',v:'ftq',t:'Fault-tolerant quadrotor control after motor failure',m:'Inter-IIT Tech Meet · 2nd place, representing IIT Bombay',d:'Oct – Dec 2024',b:[
+  'PA + NDI control law that lets a quadrotor navigate and land on three motors after a mid-air failure',
+  'Kalman-filter motor-failure detector using only onboard sensors: <span class="hl">160 ms</span> from hover, under 250 ms when already tilted or turning',
+  'Primary-axis NDI controller that gives up yaw to keep flying; added as new PX4 modules, it hovers, flies waypoint missions and lands at about 0.5 m/s in Gazebo',
+  'Pitched the controller to the CTO and co-founders of ideaForge'],g:['PX4','Kalman filter','NDI','Gazebo']},
+ {s:'delta-wing-rock',t:'Adaptive control of delta-wing rock',v:'delta',m:'Course project (AE 666), team of four · Prof. Arnab Maity',d:'Spring 2025',b:[
+  'Model-reference adaptive controller that suppresses nonlinear wing rock with differential aileron, handling ±30° aileron saturation through a control-deficiency term',
+  'Lyapunov update laws with σ-modification; showed estimates converge to true values only under a sufficiently rich command, while tracking stays good either way'],g:['MRAC','Lyapunov','MATLAB']},
+ {s:'turtlebot-ekf',t:'EKF localisation and trajectory tracking on a TurtleBot',v:'tb',m:'Course project (SC 649), Group 12 · Prof. Leena Vachhani',d:'Aug – Nov 2024',L:[['Hardware video','https://drive.google.com/file/d/1hEEwdBr5WeXtYHYm0OQZJQwRDgHOUk-2/view'],['All runs','https://drive.google.com/file/d/10zwUeWjhF6Rv1X01-DE6HRYM7phpRWpL/view?usp=sharing']],b:[
+  'Extended Kalman filter estimating a TurtleBot 3 pose from noisy distances to three landmarks; process noise raised 50× on hardware to keep up with sudden speed changes',
+  'PID speed and proportional heading control tracking Lissajous curves in Gazebo and on hardware with Vicon; lowest mean squared error (0.032) at δ = 30°'],g:['EKF','ROS','Gazebo','Vicon']},
+ {t:'More coursework projects',v:'noz',m:'IIT Bombay',d:'2023 – 2024',b:[
+  'Flexible-spine quadruped model in Simscape to study spinal compliance in bounding gait',
+  'Lateral and longitudinal autopilot for a Beech 99 airliner from trimmed MAV dynamics',
+  'Minimum-length rocket nozzle by the method of characteristics, plus a compressible-flow calculator in Python',
+  'Glider design with Ansys Fluent airfoil studies, OpenVSP and VLM/panel methods']},
+].map(card).join('');
+
+
+$('aw').innerHTML=[
+ ['2026','Institute Silver Medal, most outstanding student in Aerospace Engineering'],
+ ['2026','Undergraduate Research Awards I and II'],
+ ['2025','1st runner-up, European Rover Challenge (Remote Formula), 20+ international teams'],
+ ['2025','7th of 700+, Soch-Vichar-Achar research poster competition, IIT Bombay'],
+ ['2025','Head Teaching Assistant, Calculus I and II for 1,400+ first-year students'],
+ ['2025','2nd runner-up, Swimmathon: 7.1 km freestyle'],
+ ['2024','1st runner-up, Inter-IIT Tech Meet, fault-tolerant quadrotor control'],
+ ['2024','Institute Academic Award I'],
+ ['2024','22nd of 102, University Rover Challenge, Mars Desert Research Station, Utah'],
+ ['2024','12th in IRC and 6th in IRDC, Space Robotics Society, 50+ teams'],
+ ['2022','KVPY Fellowship, All-India Rank 397; JEE Advanced 97.44 percentile'],
+ ['2021','INOA pre-camp (top 255 nationally) and INMO pre-camp'],
+].map(([y,t])=>'<div><b>'+y+'</b><span>'+t+'</span></div>').join('');
+
+$('sk').innerHTML=[
+ ['Languages','Python, C++, MATLAB, JavaScript (Next.js), LaTeX'],
+ ['ML and numerics','PyTorch, JAX, NumPy, SciPy, pandas, OpenCV; vision transformers, VideoMAE, VLM/LLM pipelines'],
+ ['Robotics and simulation','ROS 2, Nav2, PX4 SITL/HITL, Pixhawk 6C, Gazebo, CARLA, AirSim, RTAB-Map, Unity, Linux, Git'],
+ ['Modelling and analysis','Simulink, Simscape Multibody, Ansys Fluent, MSC Nastran/Patran, CATIA V5, SolidWorks, OpenVSP, ParaView'],
+ ['Control coursework','Nonlinear, adaptive, multivariable and optimal control; differential-geometric methods; dynamics and bifurcations; flight mechanics'],
+ ['Autonomy coursework','Guidance and control of UAVs, embedded control and robotics, UAS systems engineering, distributed optimisation and ML'],
+].map(([h,t])=>'<div><h3>'+h+'</h3><p>'+t+'</p></div>').join('');
+}
+
+{const mx=document.querySelector('.mx');let cur=null;
+mx.querySelectorAll('thead button').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>{
+ const c=b.dataset.c;cur=cur===c?null:c;
+ mx.querySelectorAll('thead button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===cur)));
+ mx.classList.toggle('on',cur!==null);
+ mx.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('hit',cur!==null&&r.dataset.c.split(' ').includes(cur)));
+ mx.querySelectorAll('td').forEach(d=>d.classList.toggle('col',d.dataset.c===cur));}});}
+function iceSim(cv){
+ const ctx=cv.getContext('2d'),W=320,H=180,S=cv.width/W;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const FOV=1.35,NB=45,RANGE=130,RO=9,MARGIN=4;
+ let car,goal,obs,trail,still=0,hold,hits=[],cone=null,trailT=0;
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function reset(){
+  car={x:22,y:rnd(125,160),h:rnd(-0.5,-0.25)};goal={x:rnd(285,300),y:rnd(28,60)};
+  obs=[];while(obs.length<7){const v=Math.random()<.55,s=(Math.random()<.5?-1:1)*rnd(14,24);
+   const o=v?{x:rnd(90,270),y:rnd(0,H),vx:0,vy:s}:{x:rnd(0,W),y:rnd(40,150),vx:s,vy:0};
+   if(Math.hypot(o.x-car.x,o.y-car.y)>45&&Math.hypot(o.x-goal.x,o.y-goal.y)>25)obs.push(o);}
+  trail=[];hold=0;cone=null;still=0;
+ }
+ function scan(){hits=[];for(let i=0;i<NB;i++){const a=car.h-FOV+2*FOV*i/(NB-1),dx=Math.cos(a),dy=Math.sin(a);let best=RANGE;
+  for(const o of obs){const fx=car.x-o.x,fy=car.y-o.y,b=fx*dx+fy*dy,c=fx*fx+fy*fy-RO*RO,q=b*b-c;if(q>=0){const s=-b-Math.sqrt(q);if(s>0&&s<best)best=s;}}
+  hits.push({a,d:best,x:car.x+dx*best,y:car.y+dy*best,hit:best<RANGE});}}
+ function inCone(px,py,ax,ay,bx,by,r){if(Math.hypot(px-bx,py-by)<=r)return true;const vx=bx-ax,vy=by-ay,L=Math.hypot(vx,vy);if(L<=r)return false;
+  const wx=px-ax,wy=py-ay,d=Math.hypot(wx,wy);if(d<1e-6)return true;const c=(wx*vx+wy*vy)/(d*L);
+  return Math.acos(Math.max(-1,Math.min(1,c)))<=Math.asin(r/L)&&d*c<=Math.sqrt(L*L-r*r);}
+ function choose(){let best=null,bd=1e9;const dg=Math.hypot(goal.x-car.x,goal.y-car.y);
+  for(const hb of hits){const rel=hb.a-car.h;if(Math.abs(rel)>FOV/2)continue; // whole cone must be checkable inside the field of view
+   const ux=Math.cos(hb.a),uy=Math.sin(hb.a);let ok=0;
+   for(let d=4;d<=Math.min(RANGE-8,dg+2);d+=3){const bx=car.x+ux*d,by=car.y+uy*d,r=Math.max(3,.28*d,d*Math.abs(Math.sin(rel)));
+    let clear=true;for(const h of hits){if(h.hit&&inCone(h.x,h.y,car.x,car.y,bx,by,r+MARGIN)){clear=false;break;}}if(!clear)break;ok=d;}
+   if(ok>0){const bx=car.x+ux*ok,by=car.y+uy*ok,dd=Math.hypot(goal.x-bx,goal.y-by);if(dd<bd){bd=dd;best={x:bx,y:by,r:Math.max(3,.28*ok,ok*Math.abs(Math.sin(rel)))};}}}
+  return best;}
+ function step(dt){
+  for(const o of obs){const dc=Math.hypot(o.x-car.x,o.y-car.y),toward=(car.x-o.x)*o.vx+(car.y-o.y)*o.vy>0,k=toward?Math.max(0,Math.min(1,(dc-18)/14)):1; // traffic yields rather than ram the robot
+   o.x+=o.vx*dt*k;o.y+=o.vy*dt*k;if(o.x<-12)o.x=W+12;if(o.x>W+12)o.x=-12;if(o.y<-12)o.y=H+12;if(o.y>H+12)o.y=-12;}
+  if(hold>0){hold-=dt;if(hold<=0)reset();return;}
+  scan();cone=choose();
+  if(cone){const dx=cone.x-car.x,dy=cone.y-car.y,R=Math.hypot(dx,dy);let e=Math.atan2(dy,dx)-car.h;e=Math.atan2(Math.sin(e),Math.cos(e));
+   car.h+=Math.max(-3,Math.min(3,4.5*Math.sign(e)*Math.sqrt(Math.abs(e))))*dt;const v=36*Math.tanh(R/18)*Math.max(0,Math.cos(e));
+   car.x+=v*Math.cos(car.h)*dt;car.y+=v*Math.sin(car.h)*dt;still=v>2?0:still+dt;}else still+=dt;
+  if(still>4){reset();return;}
+  trailT+=dt;if(cone&&trailT>.45){trailT=0;trail.push({ax:car.x,ay:car.y,...cone});if(trail.length>4)trail.shift();}
+  if(Math.hypot(goal.x-car.x,goal.y-car.y)<5)hold=1.6;
+ }
+ function conePath(ax,ay,bx,by,r){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);ctx.beginPath();
+  if(L<=r+.5){ctx.arc(bx,by,r,0,7);return;}const t=Math.atan2(dy,dx),ph=Math.asin(r/L),l=Math.sqrt(L*L-r*r);
+  ctx.moveTo(ax,ay);ctx.lineTo(ax+l*Math.cos(t+ph),ay+l*Math.sin(t+ph));ctx.arc(bx,by,r,t+ph+Math.PI/2,t-ph-Math.PI/2,true);ctx.closePath();}
+ function draw(){ctx.setTransform(S,0,0,S,0,0);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1220');g.addColorStop(1,'#4a2228');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=.6;ctx.strokeStyle='rgba(134,200,255,.16)';for(const h of hits){ctx.beginPath();ctx.moveTo(car.x,car.y);ctx.lineTo(h.x,h.y);ctx.stroke();}
+  ctx.fillStyle='rgba(134,200,255,.7)';for(const h of hits)if(h.hit){ctx.beginPath();ctx.arc(h.x,h.y,1.1,0,7);ctx.fill();}
+  trail.forEach((c,i)=>{conePath(c.ax,c.ay,c.x,c.y,c.r);ctx.strokeStyle=`rgba(134,200,255,${.18+.12*i})`;ctx.lineWidth=1;ctx.stroke();});
+  if(cone&&hold<=0){conePath(car.x,car.y,cone.x,cone.y,cone.r);ctx.fillStyle='rgba(134,200,255,.22)';ctx.fill();ctx.strokeStyle='#86c8ff';ctx.lineWidth=1.6;ctx.stroke();
+   ctx.fillStyle='#86c8ff';ctx.beginPath();ctx.arc(cone.x,cone.y,2.2,0,7);ctx.fill();}
+  for(const o of obs){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.atan2(o.vy,o.vx));ctx.fillStyle='#f07a4f';ctx.beginPath();ctx.roundRect(-9,-5,18,10,3);ctx.fill();ctx.restore();}
+  ctx.strokeStyle='#5fd38d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(goal.x,goal.y,6,0,7);ctx.stroke();ctx.fillStyle='#5fd38d';ctx.beginPath();ctx.arc(goal.x,goal.y,2.4,0,7);ctx.fill();
+  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.h);ctx.fillStyle='#f1e9e4';ctx.beginPath();ctx.roundRect(-16,-6,19,12,3);ctx.fill();ctx.restore();
+ }
+ reset();
+ if(reduce){for(let i=0;i<90;i++)step(1/30);draw();return;}
+ let run=false,last=0;
+ function loop(ts){if(!run)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;step(dt);draw();requestAnimationFrame(loop);}
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;last=0;requestAnimationFrame(loop);}else if(!v)run=false;}).observe(cv);
+ step(1/30);draw();
+}
+document.querySelectorAll('canvas.icesim').forEach(iceSim);
+
+</script>
+
+</body></html>

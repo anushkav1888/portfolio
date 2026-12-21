@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Analysis and control of a flapping-wing aerial vehicle · Anushka Verma</title>
+<meta name="description" content="How to steer a flapping-wing vehicle that never holds still: which wing inputs actually do something, and at which moments inside each wingbeat. My bachelor's honours thesis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.phero figure svg{display:block;width:100%;height:auto}
+.prose figure img{background:#fff;border-radius:10px}
+.prose figure.narrow img{max-width:560px}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.gloss dt{font-weight:600}.gloss dd{margin:0}
+@media(max-width:600px){.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:8px}}
+.inputs{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px}
+.inputs th,.inputs td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.inputs th{font-weight:600}
+</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Analysis and control of a flapping-wing aerial vehicle</h1><p class="tag">A hummingbird-sized robot that flaps 25 times a second never holds still, so you can't steer it like a drone. This thesis asks which wing inputs actually move the body, and at which moments inside each wingbeat.</p><div class="chips"><span>IIT Bombay · B.Tech honours thesis</span><span>Prof. Shashi Ranjan Kumar</span><span>Jan – Dec 2025</span><span>Undergraduate Research Award II</span></div></div>
+ <figure><svg viewBox="0 0 320 180" role="img" aria-label="A flapping-wing vehicle with its wing stroke and a limit-cycle orbit"><defs><linearGradient id="bg_flap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1220"/><stop offset="1" stop-color="#4a2228"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg_flap)"/><g transform="translate(92 92)"><ellipse rx="9" ry="24" fill="#f1e9e4"/><circle cy="-28" r="7" fill="#f1e9e4"/><path d="M0 -34 l0 -14" stroke="#f1e9e4" stroke-width="2"/><path d="M6 -10 Q20.5 -66.4 37.1 -59.4 Q30 0 6 4Z" fill="#86c8ff" fill-opacity="0.125" stroke="#86c8ff" stroke-opacity="0.25"/><path d="M-6 -10 Q-20.5 -66.4 -37.1 -59.4 Q-30 0 -6 4Z" fill="#86c8ff" fill-opacity="0.125" stroke="#86c8ff" stroke-opacity="0.25"/><path d="M6 -10 Q54.4 -35.4 68.2 -15.7 Q30 0 6 4Z" fill="#86c8ff" fill-opacity="0.25" stroke="#86c8ff" stroke-opacity="0.5"/><path d="M-6 -10 Q-54.4 -35.4 -68.2 -15.7 Q-30 0 -6 4Z" fill="#86c8ff" fill-opacity="0.25" stroke="#86c8ff" stroke-opacity="0.5"/><path d="M6 -10 Q56.4 10.5 59.4 37.1 Q30 0 6 4Z" fill="#86c8ff" fill-opacity="0.5" stroke="#86c8ff" stroke-opacity="1"/><path d="M-6 -10 Q-56.4 10.5 -59.4 37.1 Q-30 0 -6 4Z" fill="#86c8ff" fill-opacity="0.5" stroke="#86c8ff" stroke-opacity="1"/></g><line x1="180" y1="150" x2="300" y2="150" stroke="#ffffff44"/><line x1="186" y1="40" x2="186" y2="156" stroke="#ffffff44"/><path d="M292.0 92.0 L291.8 95.8 L291.1 99.4 L289.9 102.9 L288.3 106.1 L286.3 109.0 L283.9 111.5 L281.1 113.7 L278.1 115.3 L274.7 116.6 L271.1 117.5 L267.3 117.9 L263.4 118.1 L259.4 118.0 L255.3 117.8 L251.2 117.4 L247.1 117.0 L243.1 116.6 L239.3 116.3 L235.6 116.1 L232.0 116.0 L228.6 116.1 L225.5 116.3 L222.6 116.6 L219.9 117.0 L217.5 117.4 L215.3 117.8 L213.4 118.0 L211.7 118.1 L210.2 117.9 L208.9 117.5 L207.8 116.6 L206.9 115.3 L206.1 113.7 L205.5 111.5 L205.0 109.0 L204.6 106.1 L204.3 102.9 L204.2 99.4 L204.0 95.8 L204.0 92.0 L204.0 88.2 L204.2 84.6 L204.3 81.1 L204.6 77.9 L205.0 75.0 L205.5 72.5 L206.1 70.3 L206.9 68.7 L207.8 67.4 L208.9 66.5 L210.2 66.1 L211.7 65.9 L213.4 66.0 L215.3 66.2 L217.5 66.6 L219.9 67.0 L222.6 67.4 L225.5 67.7 L228.6 67.9 L232.0 68.0 L235.6 67.9 L239.3 67.7 L243.1 67.4 L247.1 67.0 L251.2 66.6 L255.3 66.2 L259.4 66.0 L263.4 65.9 L267.3 66.1 L271.1 66.5 L274.7 67.4 L278.1 68.7 L281.1 70.3 L283.9 72.5 L286.3 75.0 L288.3 77.9 L289.9 81.1 L291.1 84.6 L291.8 88.2 L292.0 92.0" fill="none" stroke="#f07a4f" stroke-width="2.2"/><circle cx="292.0" cy="92" r="4.5" fill="#e9a074"/><text x="196" y="36" font-size="11" fill="#e8d6cf" font-family="Source Sans 3">limit cycle</text></svg></figure>
+</div></header>
+
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#sim">The simulator</a><a href="#inputs">What each input does</a><a href="#inside">Inside one wingbeat</a><a href="#stability">Proving it stays stable</a><a href="#open">What is still open</a><a href="#mine">My part</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>A quadrotor hovering in place is at an equilibrium: the motor speeds are constant and the forces balance. Most of control theory starts from a point like that. You linearise around it and design a controller.</p>
+<p>A flapping-wing vehicle never reaches such a point. Within every wingbeat the thrust and all three torques swing back and forth, sometimes changing sign. The plot below shows one steady wingbeat, which lasts 40 ms. Steady flight is a repeating loop, not a fixed point.</p>
+<figure class="narrow"><img src="../assets/flapping-wing/trim-beat.jpg" alt="Thrust and roll, pitch and yaw torque over one 40 millisecond wingbeat, each swinging positive and negative" loading="lazy"><figcaption>Thrust and the roll, pitch and yaw torques (τ<sub>x</sub>, τ<sub>y</sub>, τ<sub>z</sub>) over one steady wingbeat in the simulator. Every quantity swings through the beat. Only the average holds the vehicle up.</figcaption></figure>
+<p>The usual workaround is to average everything over a wingbeat and treat the averages as if they were constant. That works for gentle flight, but it throws away everything that happens inside the beat. My question was what that averaging hides: does it matter <em>when</em> in the wingbeat you push?</p>
+<div class="note"><dl class="gloss">
+<dt>Limit cycle</dt><dd>A loop the system repeats on its own, here one wingbeat of steady flight.</dd>
+<dt>Poincaré map</dt><dd>Take a snapshot once per wingbeat, always at the same point in the stroke. This turns the loop into a step-by-step map from one beat to the next.</dd>
+<dt>Floquet multipliers</dt><dd>Numbers that say whether a small disturbance grows or shrinks from one beat to the next. All below 1 in size means it dies out.</dd>
+<dt>Phase</dt><dd>Where you are inside the wingbeat, from 0° to 360°.</dd>
+</dl></div>
+</section>
+
+<section id="sim"><h2>The simulator</h2>
+<p>I set up a full multi-body simulation in MATLAB Simscape Multibody, following the modelling approach of Yan et al. (2023). The vehicle weighs about 26 g and flaps at 25 Hz:</p>
+<ul>
+<li><b>Body and wings.</b> A free-flying body with two wings. Each wing has a driven stroke joint (the flap) and a pitch hinge with a torsional spring and damper, so the wing flips over at the end of each stroke on its own, much as an insect's does.</li>
+<li><b>Aerodynamics.</b> A quasi-steady blade-element model: lift and drag on each slice of the wing from its angle of attack and speed, with Dickinson's coefficients.</li>
+<li><b>Control loop.</b> A filter averages out the wingbeat wobble. An outer loop handles position, an inner loop handles attitude, and an adaptive estimator corrects the thrust mapping.</li>
+<li><b>Test flights.</b> Hover, straight forward flight and a 1 m circle.</li>
+</ul>
+<p>The controller can't set forces directly. It can only reshape the stroke through four numbers:</p>
+\[\phi_L(t)=b+(A_m+A_d)\cos g(t,\sigma),\qquad \phi_R(t)=b+(A_m-A_d)\cos g(t,\sigma)\]
+<table class="inputs"><tr><th>Input</th><th>What it changes</th><th>Meant to control</th></tr>
+<tr><td>A<sub>m</sub></td><td>How far both wings sweep</td><td>Thrust</td></tr>
+<tr><td>A<sub>d</sub></td><td>Left wing sweeps more than right</td><td>Roll</td></tr>
+<tr><td>b</td><td>Shifts the stroke forward or back</td><td>Pitch</td></tr>
+<tr><td>σ</td><td>Makes the upstroke faster than the downstroke</td><td>Yaw</td></tr></table>
+</section>
+
+<section id="inputs"><h2>What each input actually does</h2>
+<p>On paper each input controls one thing. To check, I nudged each input in turn, measured how the beat-averaged thrust and torques moved, and fitted a 4×4 sensitivity matrix. I did this at more than one flight condition.</p>
+<ul>
+<li><b>In the circular cruise</b>, stroke amplitude is the main thrust lever (sensitivity ≈ 134), but it also leaks into roll (≈ 11). The "roll" input A<sub>d</sub> barely affects roll at all.</li>
+<li><b>In forward flight</b>, the picture changes. Amplitude loses about three quarters of its thrust authority (≈ 134 → 31), the timing input σ becomes a strong thrust lever (≈ −91), and the pitch effect of b and σ <b>flips sign</b>.</li>
+</ul>
+<p>So "this input controls that axis" holds only near one flight condition. A single linear model can't cover hover, cruise and forward flight; the controller needs scheduling or an adaptive estimate of this matrix.</p>
+</section>
+
+<section id="inside"><h2>Inside one wingbeat</h2>
+<p>Next I stopped averaging. I split the steady wingbeat into phase bins and linearised the Simscape model inside each bin. The full model has 20 states; I reduced it to the 16 physical ones by dropping the internal states that Simulink adds for its input filters. Chaining the bins gives the beat-to-beat (Poincaré) map, and its eigenvalues are the Floquet multipliers.</p>
+<p>With a model for every slice of the beat, you can ask: if I want to turn (yaw) without changing my thrust, which input should I use, and when? The map below shows yaw authority divided by thrust authority, for each input and each phase bin.</p>
+<figure class="narrow"><img src="../assets/flapping-wing/yaw-thrust-merit.jpg" alt="Heatmap of yaw-to-thrust authority across wingbeat phase for four inputs; only inputs 1 and 4 light up, in a few narrow phase windows" loading="lazy"><figcaption>Yaw-per-thrust authority across the wingbeat. Inputs 2 and 3 are dark everywhere. Inputs 1 and 4 only light up in a few narrow windows (around 50°, 160°, 200° and 350°).</figcaption></figure>
+<ul>
+<li>Only <b>two of the four inputs</b> can turn the vehicle without disturbing its thrust. The other two are orders of magnitude weaker for this.</li>
+<li>Even those two work only in <b>a few short windows</b> of the stroke. Elsewhere the ratio falls to almost zero, and across the beat it varies by several orders of magnitude.</li>
+</ul>
+<p>Spreading a yaw command evenly across the beat therefore wastes most of it. The better approach is <b>phase gating</b>: apply the input only in the bins where it works. I compared gating patterns by how much total one-beat authority each leaves. I then set up the choice of bins as an optimisation (a convex semidefinite relaxation, plus an integer program when the window has to be one contiguous stretch).</p>
+<p>The same bin models also showed where linearising is safe. The error is small mid-stroke and large near stroke reversal. Placing bins unevenly, narrow where the error is high, brought the peak error down without adding bins.</p>
+</section>
+
+<section id="stability"><h2>Proving it stays stable</h2>
+<p>For a loop, "stable" means a disturbed vehicle comes back to the same repeating wingbeat, even if it ends up slightly ahead or behind in the stroke. I tested this with <b>transverse contraction</b>: look only at the directions that point away from the loop, and find a phase-varying feedback that shrinks every disturbance in those directions. That search can be written as linear matrix inequalities (LMIs), one per phase bin.</p>
+<p>The LMIs were feasible at every bin, which certifies that disturbances transverse to the loop decay. Looking at the feedback gains this required shows how the authority map plays out:</p>
+<figure class="narrow"><img src="../assets/flapping-wing/contraction-gain.jpg" alt="Feedback gain size across wingbeat phase: low through mid-stroke, spiking sharply near 0 and 360 degrees" loading="lazy"><figcaption>Size of the stabilising feedback gain across the wingbeat. It stays small through mid-stroke and spikes near stroke reversal (0° / 360°).</figcaption></figure>
+<p>Near stroke reversal the wings are stopping and turning over, so they produce almost no useful force, and the controller would need enormous gains to have any effect. This comes from the physics, not the solver. Trying to control evenly across the whole beat is unrealistic. Control should be concentrated mid-stroke and eased off near reversal, which matches the heatmap.</p>
+<p>I also proved that if the vehicle is stable under one gating pattern, small changes to that pattern keep it stable. This means the actuation windows can be tuned without losing the guarantee.</p>
+</section>
+
+<section id="open"><h2>What is still open</h2>
+<ul>
+<li><b>The along-loop direction.</b> Contraction only covers disturbances that push the vehicle off the loop. When I mapped the gains back into the full physical state, some Floquet multipliers moved outside the unit circle, because nothing constrained motion along the loop. That direction needs its own constraint.</li>
+<li><b>Joint design.</b> Choosing the gating pattern and the feedback together with a stability constraint makes the problem bilinear (non-convex). I handled it by alternating between the two, which isn't guaranteed to find the best answer.</li>
+<li><b>Simulation only.</b> All results come from Simscape with quasi-steady aerodynamics. Unsteady effects and real hardware aren't tested.</li>
+</ul>
+</section>
+
+<section id="mine"><h2>My part</h2>
+<p>This was my bachelor's honours thesis, supervised by Prof. Shashi Ranjan Kumar. The first half was a literature review of flapping-wing aerodynamic models and controllers. The second half is the work on this page: the simulator setup, the control-affine formulation, the sensitivity and phase-bin analysis, the contraction LMIs and the gating design. The thesis received IIT Bombay's Undergraduate Research Award II.</p>
+</section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>Simscape Multibody</span><span>MATLAB / Simulink</span><span>Blade-element aerodynamics</span><span>Poincaré maps</span><span>Floquet theory</span><span>Contraction theory / LMIs</span><span>Semidefinite programming</span><span>Integer programming</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="fault-tolerant-quadrotor.html"><small>Previous project</small><b>Fault-tolerant quadrotor control after motor failure</b></a><span></span></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</body></html>

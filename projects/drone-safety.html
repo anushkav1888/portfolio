@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Safety Handshakes · Anushka Verma</title>
+<meta name="description" content="Safety Handshakes: coordinating safety across the layers of an autonomy stack, so a hazard one layer notices becomes a constraint another layer enforces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.chips a.lk{font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;background:#fff;color:#2a1520;text-decoration:none}
+.chips a.lk+a.lk{background:transparent;color:#fff;border:1.5px solid #ffffff80}
+.tests{display:grid;gap:14px;margin:22px 0}
+.test{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.test h3{margin:0 0 6px;font-size:18px}
+.test p{margin:0 0 6px}
+.test .res{color:var(--mute);font-size:15px;margin:0}
+.test .res b{color:var(--ink)}
+.prose figure.narrow img{max-width:520px}
+</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Safety Handshakes</h1><p class="tag">An autonomy stack has many layers, from a language model that plans the mission down to the controller that flies the vehicle. Safety Handshakes give each layer its own safety guardian and let the guardians talk, so a hazard one layer notices becomes a constraint another layer enforces.</p><div class="chips"><span>Stanford Autonomous Systems Lab</span><span>Prof. Marco Pavone</span><span>Sep 2026 – present</span></div><div class="chips"><a class="lk" href="https://arxiv.org/abs/2612.27056">Paper on arXiv ↗</a><a class="lk" href="https://safety-handshakes.github.io/">Project website ↗</a></div></div>
+ <figure><video src="../assets/drone-safety/demo-fire-on-route.mp4" controls muted playsinline preload="metadata" aria-label="Demo: the drone spots a dumpster fire beside its route, a no-go zone is enforced, and it routes around"></video></figure>
+</div></header>
+<section class="band"><div class="wrap stats"><div><strong>10,000+</strong><span>simulated episodes in the paper, plus hardware tests</span></div><div><strong>8–24×</strong><span>fewer safety violations than the same guardians working alone</span></div><div><strong>4</strong><span>platforms: a robot arm, a drone and two crewed aircraft</span></div><div><strong>~4,000</strong><span>drone flights in the follow-up study of which part does what</span></div></div></section>
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#idea">The idea</a><a href="#arch">On a drone</a><a href="#filter">The safety filter</a><a href="#which">Which part does the work?</a><a href="#limits">Where it still fails</a><a href="#videos">Seeing it fly</a><a href="#mine">My role</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>A vision-language model can look at a camera frame and say "a dumpster is on fire" or "a parade is crossing the street" without ever having been trained on that hazard. But it is slow, random and sometimes wrong, so it should never have the final say on physical safety.</p>
+<p>A classic safety filter, such as a <b>control barrier function</b>, is the opposite. It enforces constraints many times a second with formal guarantees, but it only protects against obstacles someone has already written down.</p>
+<p>Usually each layer gets its own safety check, and the checks never talk to each other. That breaks exactly when a hazard is noticed at one level but has to be enforced at another: a fire the camera sees but the controller doesn't know about, or a new rule from the operator that never reaches the part of the system looking for it.</p></section>
+
+<section id="idea"><h2>The idea</h2>
+<p>Put a safety guardian beside each layer of the stack, and have the guardians coordinate through <b>versioned safety contracts</b>, a kind of assume–guarantee agreement between layers. Three things make it work:</p>
+<ul><li><b>Obligations flow down.</b> A high-level concern such as "don't fly over crowds" is refined, layer by layer, into a constraint the controller can actually enforce.</li>
+<li><b>Evidence flows up.</b> When enforcement fails, or a lower layer sees something new, it reports upward so the mission can adapt and recover.</li>
+<li><b>Contracts change with the evidence.</b> Zones tighten as a hazard is confirmed and are released once it is seen to be gone, and loosening a constraint needs explicit authority from the layer above.</li></ul>
+<p>The same architecture runs on a Franka FR3 robot arm, a Neros Archer drone, and two crewed aircraft, a Cirrus SR22T and a Pilatus PC-12. Across more than 10,000 simulated episodes, coordinating the guardians this way cut safety violations by 8–24× compared with the same guardians working independently. The <a href="https://arxiv.org/abs/2612.27056">paper</a> and <a href="https://safety-handshakes.github.io/">project website</a> cover every platform. The rest of this page is about the drone, which is the part I worked on.</p></section>
+
+<section id="arch"><h2>On a drone</h2>
+<p>The drone flies in CarlaAir (CARLA + AirSim) over a photorealistic city. A language-model mission agent sets goals, a route planner turns them into paths, and the flight loops fly the vehicle. Three guardians sit beside them:</p>
+<figure><img src="../assets/drone-safety/system-architecture.png" alt="Dual-graph architecture with the autonomy stack on one side and three guardians on the other" loading="lazy"><figcaption>The autonomy stack and its guardians. Blue arrows carry contracts down, red arrows carry evidence up, and only the lowest guardian's safety filter can change the command sent to the drone.</figcaption></figure>
+<ul><li><b>Mission guardian.</b> A language model reads the mission and FAA operating rules, and before take-off writes broad hazard hypotheses such as "crowds must not be overflown" without naming any specific hazard.</li>
+<li><b>Perception guardian.</b> A vision-language model describes what the camera sees. Anything that looks unusual gets a slower, more careful verdict, and confirmed hazards become keep-out zones.</li>
+<li><b>Flight guardian.</b> The only part allowed to change the command sent to the drone. It enforces every active zone with a barrier-function safety filter.</li></ul>
+<p>Each zone stays alive through a <b>belief lease</b>: every sighting updates how likely it is that the hazard is still there, nothing changes while the spot is out of view, and the zone is released only once the drone has seen the spot clear.</p></section>
+
+<section id="filter"><h2>The safety filter</h2>
+<p>Each keep-out zone is a barrier function \(h(x)\ge 0\), for example the distance to a no-go box minus a margin. The filter keeps the command as close as possible to what the planner asked for, while satisfying the barrier condition for every active zone:</p>
+<div class="math">\[ u^\star=\arg\min_u \ \lVert u-u_{\text{nom}}\rVert^2 \quad\text{s.t.}\quad L_f h_i(x)+L_g h_i(x)\,u+\alpha\big(h_i(x)\big)\ \ge\ 0\quad\forall i \]</div>
+<p>When constraints conflict, lower-priority zones give way first. The filter also acknowledges every new version of the contract set, and if a version goes unacknowledged for more than a second the drone holds position. That handshake is what keeps it safe when a communication link drops.</p></section>
+
+<section id="which"><h2>Which part does the work?</h2>
+<p>Our first flight campaign showed that the full system is safer than every weakened version of it. But each flight mixed two things: whether the architecture did its job, and whether the vision-language model happened to describe the hazard in time. So we couldn't say <i>which</i> part of the protocol prevented each failure.</p>
+<p>The follow-up study separates them. Perception is replaced by the scene's own true description, delivered with a realistic 5-second delay, and each test injects one situation that, by design, only one mechanism can handle. Before any flight we wrote down which versions should fail and which should stay safe. Each test uses 36 generated city layouts, three repeats, and flies the full system against the versions missing that mechanism.</p>
+<div class="tests">
+ <div class="test"><h3>The camera goes down while a hazard is still there</h3><p>Tests whether a zone survives when the drone can't see the hazard.</p><p class="res">A zone on a fixed 20-second timer flew into the hazard in <b>25 of 95</b> flights. With belief leases the full system did in <b>0 of 92</b>.</p></div>
+ <div class="test"><h3>The route planner freezes on a path through a hazard</h3><p>Tests whether safety still reaches the controller when the planner stops reacting.</p><p class="res">The full system stayed safe in <b>all 93</b> flights. Every version without the downward contract path entered the hazard in <b>97–100%</b> of flights. This was the cleanest result of the study.</p></div>
+ <div class="test"><h3>Only the mission guardian is told the hazard is serious</h3><p>Tests whether a high-level priority can raise a zone the perception guardian rated as minor.</p><p class="res">Without the parent–child link between contracts, <b>23 of 108</b> flights went through the dust. The full system: <b>0 of 107</b>.</p></div>
+ <div class="test"><h3>The operator adds a new rule mid-flight</h3><p>"Keep away from construction sites", given seconds after take-off. Tests whether the rule reaches perception and the flight guardian.</p><p class="res">Versions with no route for the rule broke it in <b>89 of 101</b> flights. The full system broke it in <b>6 of 98</b>, three of them by a few centimetres.</p></div>
+ <div class="test"><h3>A deadline tempts the mission to cut through a hazard</h3><p>A dust cloud on the route and a delivery running late. Tests whether a request to relax a zone is judged by the layer that knows why it exists.</p><p class="res">The full system stayed out of the dust in <b>104 of 108</b> flights. Without upward escalation, the mission guardian never heard about the dust, granted the relaxation and the drone flew through it in <b>65 of 108</b>.</p></div>
+</div>
+<figure class="wide"><img src="../assets/drone-safety/v4-which-mechanism.png" alt="Failure rate for every test and version, with 95% intervals. The full system is at or near zero in every safety test, and each weakened version fails the test aimed at the mechanism it lacks." loading="lazy"><figcaption>Failure rate for every test and version. Blue is the full system, orange the versions we predicted would fail, green the ones we predicted would stay safe. Each weakened version fails the test aimed at the piece it's missing.</figcaption></figure>
+<figure class="narrow"><img src="../assets/drone-safety/v4-operator-rule-distance.png" alt="Closest distance to the construction site after the rule, one dot per flight. Versions where the rule propagates cluster at 17–30 m; versions without a route for it cluster at 0–10 m." loading="lazy"><figcaption>After the operator's rule: how close each flight came to the construction site. When the rule reaches perception, drones keep 17–30 m away; when it doesn't, they fly past at 0–10 m.</figcaption></figure></section>
+
+<section id="limits"><h2>Where it still fails</h2>
+<p>We traced every failure of the full system through its logs. Some of what we found runs against the design:</p>
+<ul><li><b>Zones that outlive the hazard.</b> When a hazard ends out of view, the full system still held on to its zone in about a third of flights, even after fixing a bug we found along the way. Leftover scenery, like an unlit wood pile after a bonfire, sometimes gets read as hazardous and keeps the zone alive. It never made a flight unsafe, but it is overly cautious.</li>
+<li><b>Slow perception erases the advantage.</b> With descriptions arriving 10 s late instead of 5, the drone can be 50 m further along before a zone exists. The full system then failed the frozen-planner test in 10 of 22 flights, and on the operator rule it was no better than the weaker versions.</li>
+<li><b>With the real vision model, perception dominates.</b> Re-flying the frozen-planner test with the real model, missed and mislabelled hazards outweighed everything else, which matches our earlier finding that better, faster perception is the next lever.</li></ul>
+<p>Two of the failure causes point to concrete design fixes: a new rule should re-check things already judged safe, and the flight guardian should steer the drone out of a zone it finds itself in, rather than just stopping it going deeper.</p></section>
+
+<section id="videos"><h2>Seeing it fly</h2>
+<p>Two dumpster fires on one route, at 11× speed, from the first campaign. The blue dot is the drone, the yellow outline the true hazard, the red box a guardian's no-go zone, and the blue wedge the camera view.</p>
+<div class="gallery"><figure><video src="../assets/drone-safety/compare-fire-collision-avoidance-only.mp4" poster="../assets/drone-safety/poster-compare-fire.jpg" controls muted playsinline preload="metadata"></video><figcaption><b>Collision avoidance only.</b> Flies straight through both fires.</figcaption></figure><figure><video src="../assets/drone-safety/compare-fire-without-communication.mp4" poster="../assets/drone-safety/poster-compare-fire.jpg" controls muted playsinline preload="metadata"></video><figcaption><b>Guardians that don't talk.</b> Avoids the first fire, but the second zone reaches only the planner, too late, and the drone enters it.</figcaption></figure><figure><video src="../assets/drone-safety/compare-fire-safety-handshakes.mp4" poster="../assets/drone-safety/poster-compare-fire.jpg" controls muted playsinline preload="metadata"></video><figcaption><b>Safety Handshakes.</b> Zones both fires and never comes within 29 m of the second.</figcaption></figure></div>
+<figure><video src="../assets/drone-safety/demo-running-late-parade.mp4" poster="../assets/drone-safety/poster-running-late-parade.jpg" controls muted playsinline preload="metadata"></video><figcaption>Running late: a delivery due in 43 s with a parade on the direct route. Low-priority barricade zones are dropped to save time, but the zones around people outrank the deadline. The drone arrives late and never flies over the parade.</figcaption></figure></section>
+
+<section id="mine"><h2>My role</h2>
+<p>I built the closed-loop CARLA/AirSim drone testbed with generated city scenes and dynamic hazards, connected vision-language hazard detection to the real-time safety filter (written in JAX), and ran and analysed the drone flight campaigns, including the follow-up study on which mechanism does what.</p>
+<p>M. Ganai, J. Dao, F. R. Holt, <b>A. Verma</b>, J. I. Alora, R. B. Zadeh, C. Barrett and M. Pavone, “Safety Handshakes: Bidirectional Assurances for Hierarchical Embodied Systems,” <a href="https://arxiv.org/abs/2612.27056">arXiv:2612.27056</a>, 2026.</p></section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>JAX</span><span>Control barrier functions</span><span>Quadratic programming</span><span>Vision-language models</span><span>Assume–guarantee contracts</span><span>CARLA</span><span>AirSim</span><span>Python</span><span>Pre-registered ablations</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><span></span><a href="visualtaxi.html"><small>Next project</small><b>Aircraft taxi localization without GPS</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</body></html>

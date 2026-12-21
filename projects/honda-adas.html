@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multimodal ADAS scenario mining · Anushka Verma</title>
+<meta name="description" content="Finding the moments that matter in 100+ hours of driving, by teaching a model to read camera video and vehicle CAN signals together.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Multimodal ADAS scenario mining</h1><p class="tag">Finding the moments that matter in 100+ hours of driving, by teaching a model to read camera video and vehicle CAN signals together.</p><div class="chips"><span>Honda R&amp;D, Japan</span><span>Data Scientist Intern</span><span>Jun – Aug 2026</span><span>PyTorch</span></div></div>
+ 
+</div></header>
+<section class="band"><div class="wrap stats"><div><strong>100+ h</strong><span>driving data mined</span></div><div><strong>31K+</strong><span>annotated events</span></div><div><strong>+39.9%</strong><span>mAP from fusion over video only</span></div><div><strong>768 + 128</strong><span>dimensions: VideoMAE and CAN embeddings</span></div></div></section>
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#sync">Aligning video and CAN in time</a><a href="#model">Model: two encoders, learned fusion</a><a href="#loc">Getting event boundaries right</a><a href="#results">Results</a></aside><div class="prose"><section id="problem"><h2>The problem</h2><p>Validating advanced driver-assistance systems (ADAS) means finding specific scenarios, such as hard braking, cut-ins and stop-and-go, in very large driving logs. Searching video by hand doesn't scale, and video alone misses what the vehicle was doing. The CAN bus records speed, pedal, steering and other signals, but on a different clock from the cameras.</p>
+<p>The goal was a pipeline that detects and retrieves events in time, using both what the camera saw and what the car did.</p></section><section id="sync"><h2>Aligning video and CAN in time</h2><p>Video and CAN logs aren't sampled on a shared clock, so the first step was to align them. I combined three cues:</p>
+<ul><li><b>Optical flow</b> from the video gives an image-based estimate of ego-motion.</li>
+<li><b>Cross-correlation</b> between that motion signal and CAN vehicle speed finds the best time offset.</li>
+<li><b>Stop-event matching</b> anchors the alignment: moments when the car comes to rest are clear in both streams.</li></ul></section><section id="model"><h2>Model: two encoders, learned fusion</h2><p>Each modality has its own encoder. A <b>VideoMAE</b> backbone gives a 768-dimensional embedding of each video clip, and a <b>Transformer CAN encoder</b> gives a 128-dimensional embedding of the signal window.</p>
+<p>To learn how visual and kinematic features interact, I designed two fusion heads:</p>
+<ul><li><b>Cross-attention</b>: each modality queries the other, so a visual feature can attend to the CAN signals around it, and the reverse.</li>
+<li><b>Gated fusion</b>: a learned gate weights each modality per sample, which helps when one stream is uninformative (for example, a camera blocked by glare).</li></ul></section><section id="loc"><h2>Getting event boundaries right</h2><p>Detecting that an event happened is only half the task. Retrieval also needs accurate start and end times. Two things made that hard: rare event classes and fuzzy boundaries. I addressed them with:</p>
+<ul><li><b>Centerness</b> weighting, so predictions near an event's centre count more</li>
+<li><b>DIoU + Smooth L1</b> regression losses for boundary offsets</li>
+<li><b>Rare-event sampling</b> to counter class imbalance</li>
+<li><b>Visibility-aware training</b>, so events the camera can't see aren't counted as failures</li></ul></section><section id="results"><h2>Results</h2><p>Ablations over modalities and fusion types showed that fusing CAN with video improves mean average precision by <span class="hl">39.9% relative to video alone</span>.</p>
+<p class="note">This was internal industry work, so this page describes methods only. It includes no data, figures or internal numbers beyond what's above.</p></section>
+<section><h2>Tools and methods</h2><div class="tags"><span>PyTorch</span><span>VideoMAE</span><span>Transformers</span><span>Cross-attention</span><span>Optical flow</span><span>CAN signal processing</span><span>Temporal action localisation</span><span>Python</span><span>pandas</span></div></section>
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="visualtaxi.html"><small>Previous project</small><b>Aircraft taxi localization without GPS</b></a><a href="safe-navigation.html"><small>Next project</small><b>Safe driving through a busy intersection</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+
+</body></html>

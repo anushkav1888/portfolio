@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adaptive control of delta-wing rock · Anushka Verma</title>
+<meta name="description" content="A model-reference adaptive controller that damps wing rock on a delta-wing aircraft without knowing its aerodynamics, and when its estimates actually learn the true values.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.phero figure svg{display:block;width:100%;height:auto}
+.prose figure img{background:#fff;border-radius:10px}
+.prose figure.narrow img{max-width:600px}
+.inputs{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px}
+.inputs th,.inputs td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.inputs th{font-weight:600}
+</style>
+</head><body>
+<nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
+<header class="phero band"><div class="wrap grid">
+ <div><a class="crumb" href="../index.html#projects">← All projects</a>
+ <h1>Adaptive control of delta-wing rock</h1><p class="tag">Slender delta wings at high angle of attack can fall into wing rock, a self-sustained rolling oscillation. We built an adaptive controller that damps it with the ailerons without knowing the aerodynamic coefficients, then tested when it actually learns them.</p><div class="chips"><span>IIT Bombay · AE 666</span><span>Prof. Arnab Maity</span><span>Spring 2025</span><span>Team of four</span></div></div>
+ <figure><svg viewBox="0 0 320 180" role="img" aria-label="A delta wing rocking in roll, with the oscillation dying out once adaptive control turns on"><defs><linearGradient id="bg_delta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1220"/><stop offset="1" stop-color="#4a2228"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg_delta)"/><g transform="translate(78 92) rotate(-14)"><path d="M0 -40 L52 30 L-52 30 Z" fill="#f1e9e4"/><path d="M-52 30 L-26 30 L-30 20 Z M52 30 L26 30 L30 20 Z" fill="#f07a4f"/><path d="M0 -40 L0 30" stroke="#b9aca6" stroke-width="2"/></g><path d="M60 40 A50 50 0 0 1 100 30" fill="none" stroke="#86c8ff" stroke-width="1.5"/><path d="M98 25 l4 5 -6 2" fill="none" stroke="#86c8ff" stroke-width="1.5"/><line x1="160" y1="92" x2="306" y2="92" stroke="#ffffff33"/><path d="M160.0 92.0 L161.5 86.5 L163.0 81.1 L164.5 76.0 L166.0 71.2 L167.5 67.0 L169.0 63.3 L170.5 60.3 L172.0 58.1 L173.5 56.6 L175.0 56.0 L176.5 56.3 L178.0 57.4 L179.5 59.3 L181.0 61.9 L182.5 65.3 L184.0 69.4 L185.5 73.9 L187.0 78.9 L188.5 84.2 L190.0 89.7 L191.5 95.2 L193.0 100.7 L194.5 105.9 L196.0 110.8 L197.5 115.3 L199.0 119.2 L200.5 122.5 L202.0 125.1 L203.5 126.9 L205.0 127.8 L206.5 127.9 L208.0 127.2 L209.5 125.6 L211.0 123.3 L212.5 120.2 L214.0 116.4 L215.5 112.1 L217.0 107.2 L218.5 102.1 L220.0 96.6 L221.5 91.6 L223.0 88.8 L224.5 86.3 L226.0 83.9 L227.5 81.8 L229.0 80.1 L230.5 78.6 L232.0 77.6 L233.5 76.9 L235.0 76.6 L236.5 76.6 L238.0 77.0 L239.5 77.8 L241.0 78.8 L242.5 80.2 L244.0 81.8 L245.5 83.5 L247.0 85.4 L248.5 87.4 L250.0 89.4 L251.5 91.5 L253.0 93.5 L254.5 95.3 L256.0 97.1 L257.5 98.6 L259.0 100.0 L260.5 101.1 L262.0 102.0 L263.5 102.6 L265.0 102.9 L266.5 103.0 L268.0 102.8 L269.5 102.4 L271.0 101.7 L272.5 100.8 L274.0 99.8 L275.5 98.6 L277.0 97.3 L278.5 95.9 L280.0 94.4 L281.5 93.0 L283.0 91.6 L284.5 90.2 L286.0 88.9 L287.5 87.7 L289.0 86.7 L290.5 85.8 L292.0 85.1 L293.5 84.6 L295.0 84.3 L296.5 84.2 L298.0 84.2 L299.5 84.5 L301.0 84.9 L302.5 85.4 L304.0 86.1" fill="none" stroke="#86c8ff" stroke-width="2.2"/><line x1="220" y1="40" x2="220" y2="150" stroke="#e9a074" stroke-dasharray="3 3"/><text x="226" y="150" font-size="10" fill="#e9a074" font-family="Source Sans 3">adaptive on</text><text x="164" y="36" font-size="11" fill="#e8d6cf" font-family="Source Sans 3">roll angle</text></svg></figure>
+</div></header>
+
+<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#problem">The problem</a><a href="#controller">The controller</a><a href="#results">What the simulations showed</a><a href="#team">Team</a></aside><div class="prose">
+
+<section id="problem"><h2>The problem</h2>
+<p>Aircraft with slender delta wings can fall into <b>wing rock</b> at high angles of attack: a rolling oscillation that sustains itself, with the aircraft rocking from side to side. It comes from nonlinear aerodynamics, and the coefficients that describe it are hard to know in advance and change with flight condition.</p>
+<p>A common model for the roll angle \(x_1\) and roll rate \(x_2\) is</p>
+\[\dot x_1=x_2,\qquad \dot x_2=\theta_1x_1+\theta_2x_2+\theta_3|x_1|x_2+\theta_4|x_2|x_2+\theta_5x_1^3+\theta_6\,\delta_a\]
+<p>Here \(\delta_a\) is the differential aileron, and all six \(\theta\)s are unknown. The task is to make the roll follow a command anyway.</p>
+</section>
+
+<section id="controller"><h2>The controller</h2>
+<p>We used <b>model-reference adaptive control (MRAC)</b>. Pick a well-behaved second-order reference model for how roll should respond, then let the controller learn, online, the gains that make the aircraft behave like it.</p>
+<ul>
+<li><b>Control law.</b> State feedback on the same five terms as the model (\(x_1\), \(x_2\), \(|x_1|x_2\), \(|x_2|x_2\), \(x_1^3\)), plus a feedforward gain on the command. If the gains equal their ideal values, the nonlinear terms cancel exactly.</li>
+<li><b>Update laws.</b> Derived from a Lyapunov function of the tracking error and the gain errors. Barbalat's lemma then shows the tracking error goes to zero.</li>
+<li><b>Aileron limits.</b> The aileron saturates at ±30°. The gap between the commanded and the actual deflection (the "control deficiency") is fed into the reference model, so saturation doesn't confuse the learning.</li>
+<li><b>Robustness.</b> σ-modification keeps the gains bounded under noise and unmodelled effects, at the cost of no longer converging exactly to the true values.</li>
+</ul>
+</section>
+
+<section id="results"><h2>What the simulations showed</h2>
+<p>We simulated it in MATLAB for 30–50 s with a 0.01 s step. With a step command, roll tracked the reference model with error below 0.05, even while the aileron saturated early on. Adding Gaussian noise to the roll measurement barely changed tracking, though the aileron command got noisier.</p>
+<figure><img src="../assets/delta-wing/tracking-rich.jpg" alt="Roll angle and roll rate following the reference closely; aileron command saturating at plus and minus 0.52 radians early, then settling" loading="lazy"><figcaption>Roll angle and roll rate (red) on top of the reference model (dashed). Right: the aileron command, pinned at its ±30° limit for the first few seconds.</figcaption></figure>
+<p>The more interesting question was whether the controller actually <em>learns</em> the aircraft. Theory says the gains converge to their true values only if the command is <b>rich enough</b>, containing at least as many distinct frequencies as there are unknowns. We tested this directly:</p>
+<table class="inputs"><tr><th>Command</th><th>What the estimates did</th></tr>
+<tr><td>Sum of many sinusoids</td><td>Converged close to the true values. The small remaining offset comes from σ-modification.</td></tr>
+<tr><td>Step or decaying exponential</td><td>Settled, but on the wrong values. Some terms were right, others weren't.</td></tr>
+<tr><td>A single sine wave</td><td>Never settled. They kept oscillating.</td></tr></table>
+<div class="gallery"><figure><img src="../assets/delta-wing/params-rich.jpg" alt="Parameter estimates settling onto their true values under a multi-sine command" loading="lazy"><figcaption>Rich command: estimates (blue) settle onto the true values (red dashed).</figcaption></figure><figure><img src="../assets/delta-wing/params-sine.jpg" alt="Parameter estimates oscillating without settling under a single sine command" loading="lazy"><figcaption>Single sine: the estimates keep oscillating around the true values.</figcaption></figure></div>
+<p>The surprise was that <b>tracking stayed good in every case</b>, even when the estimates oscillated. MRAC needs the right gains only along the directions the current command excites. Learning the true values buys tracking that generalises to new commands, not better tracking of the current one.</p>
+</section>
+
+<section id="team"><h2>Team</h2>
+<p>A group project for AE 666 (Adaptive and Learning Control Systems) at IIT Bombay, with Jainam Ravani, Nishant Bhave and Aditi Ghadge.</p>
+</section>
+
+<section><h2>Tools and methods</h2><div class="tags"><span>MRAC</span><span>Lyapunov design</span><span>σ-modification</span><span>Persistent excitation</span><span>MATLAB</span></div></section>
+
+</div></div></main>
+<section class="band"><div class="wrap pn"><a href="fault-tolerant-quadrotor.html"><small>Previous project</small><b>Fault-tolerant quadrotor control after motor failure</b></a><a href="turtlebot-ekf.html"><small>Next project</small><b>EKF localisation and trajectory tracking on a TurtleBot</b></a></div></section>
+<footer class="band"><div class="wrap"><p>Questions about this project? Email anver@stanford.edu · <a href="https://www.linkedin.com/in/anushka-verma-534084217/">LinkedIn</a></p><small>© 2026 Anushka Verma</small></div></footer>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</body></html>
