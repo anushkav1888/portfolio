@@ -208,6 +208,7 @@ nav .menu{display:none}
  .mx.on td.col{background:none}.mx.on td.col i{background:var(--rust);color:#fff}
  .mx tfoot{display:none}
 }
+.xp .story{margin-top:10px;max-width:68ch}
 </style>
 
 <nav id="nav"><div class="wrap"><b>Anushka Verma</b><button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button><div class="scroll" id="navlinks">
@@ -346,10 +347,8 @@ $('exp').innerHTML=[
  {w:'Dec 2024',o:'Vikram Sarabhai Space Centre, ISRO',r:'R&D Intern · Computational Fluid Dynamics Division',b:[
   'Validated Launder–Spalding wall functions in PraVaHa, ISRO’s parallel RANS solver, with the k-ε model against ANSYS Fluent for supersonic turbulent flow',
   'Ran structured and unstructured meshes (Pointwise) and post-processed flow profiles in ParaView']},
- {w:'Jun 2023 – Jan 2024',s:'csir-csio',o:'CSIR-CSIO, Chandigarh',r:'R&D Intern · Intelligent Machines and Communication Systems',b:[
-  'Classified gyroscope and accelerometer noise with Allan-variance analysis on four MEMS IMUs; found estimates need about 4 × 10⁴ samples to settle',
-  'Reproduced two online estimators and tested a higher-moment variant that reads noise terms at much shorter averaging times']},
-].map(x=>'<article><div class="when">'+x.w+'</div><div><h3>'+x.r.split(' · ')[0]+' · <span class="org">'+x.o+'</span></h3><p class="meta">'+x.r.split(' · ').slice(1).join(' · ')+'</p>'+li(x.b)+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read about this project →</a>':'')+'</div></article>').join('');
+ {w:'Jun 2023 – Jan 2024',s:'csir-csio',o:'CSIR-CSIO, Chandigarh',r:'R&D Intern · Inertial Sensor Analysis',p:'My first research internship, starting the summer after first year. Cheap MEMS gyroscopes and accelerometers are noisy, and Allan variance is the standard way to find out what kind of noise you’re dealing with, but it needs a lot of data. I ran it on four real IMUs and found the estimates only settle after about 40,000 samples. Then I tried a shortcut to get there faster. It gave a quick read on white noise but couldn’t catch the slow drift, which taught me that the bottleneck was the data, not the maths.'},
+].map(x=>'<article><div class="when">'+x.w+'</div><div><h3>'+x.r.split(' · ')[0]+' · <span class="org">'+x.o+'</span></h3><p class="meta">'+x.r.split(' · ').slice(1).join(' · ')+'</p>'+(x.p?'<p class="story">'+x.p+'</p>':li(x.b))+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read about this project →</a>':'')+'</div></article>').join('');
 
 $('pubs').innerHTML=[
  ['Preprint','M. Ganai, J. Dao, F. R. Holt, <b>A. Verma</b>, J. I. Alora, R. B. Zadeh, C. Barrett and M. Pavone, “Safety Handshakes: Bidirectional Assurances for Hierarchical Embodied Systems”','arXiv:2612.27056, December 2026 · <a href="https://safety-handshakes.github.io/">Project website</a>','https://arxiv.org/abs/2612.27056'],

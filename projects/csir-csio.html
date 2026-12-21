@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Noise analysis of MEMS inertial sensors · Anushka Verma</title>
+<title>CSIR-CSIO internship · Anushka Verma</title>
 <meta name="claude:search" content="Internship page for CSIR-CSIO Chandigarh: Allan variance analysis of MEMS gyroscope and accelerometer noise, online estimation methods, how many samples are needed, and a higher-moment variant for faster estimates.">
 <meta name="description" content="How much data you need to characterise the noise in a cheap MEMS gyroscope or accelerometer, and attempts to get there faster. My internship at CSIR-CSIO.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -19,59 +19,28 @@
 <nav><div class="wrap"><b><a href="../index.html">Anushka Verma</a></b><div class="scroll"><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#contact">Contact</a></div></div></nav>
 <header class="phero band"><div class="wrap grid">
  <div><a class="crumb" href="../index.html#experience">← Experience</a>
- <h1>Noise analysis of MEMS inertial sensors</h1><p class="tag">Cheap MEMS gyroscopes and accelerometers drift, and navigation makes the drift grow. Allan variance tells you which kinds of noise a sensor has and how large each is, but it needs a lot of data. I studied how much, and tried ways to get there faster.</p><div class="chips"><span>CSIR-CSIO, Chandigarh</span><span>R&amp;D Intern</span><span>Intelligent Machines and Communication Systems</span><span>Jun 2023 – Jan 2024</span></div></div>
+ <h1>How much data does a noisy sensor need?</h1><p class="tag">My first research internship: working out what kind of noise a cheap motion sensor has, and how fast you can find out.</p><div class="chips"><span>CSIR-CSIO, Chandigarh</span><span>R&amp;D Intern, Inertial Sensor Analysis</span><span>Jun 2023 – Jan 2024</span></div></div>
  <figure style="background:#fff"><img src="../assets/csir-csio/allan-deviation.jpg" alt="Allan deviation curve of a gyroscope with fitted noise lines"></figure>
 </div></header>
 
-<main class="band alt"><div class="wrap cols"><aside class="toc"><a href="#why">Why noise matters</a><a href="#allan">What Allan variance does</a><a href="#did">What I did</a><a href="#took">What I took away</a></aside><div class="prose">
+<main class="band alt"><div class="wrap" style="max-width:780px"><div class="prose">
 
-<section id="why"><h2>Why sensor noise matters</h2>
-<p>Phones, drones and robots estimate how they move with MEMS gyroscopes and accelerometers: tiny vibrating structures on a chip. They're cheap and small, but noisy, and navigation makes small errors grow:</p>
-<ul>
-<li>A gyroscope's rate is integrated once to get angle, so a constant bias gives an angle error that grows <b>linearly</b> with time.</li>
-<li>An accelerometer's reading is integrated twice to get position, so a constant bias gives a position error that grows with time <b>squared</b>.</li>
-</ul>
-<p>Fixed errors like a constant offset can be calibrated out. Random ones can't, so they have to be measured: white noise that becomes a random walk in angle or velocity, slow wandering of the bias, and so on. That is what a navigation filter needs to know.</p>
+<section><h2>The question</h2>
+<p>I joined the Intelligent Machines and Communication Systems group at CSIR-CSIO the summer after my first year at IIT Bombay. The group works with MEMS gyroscopes and accelerometers, the tiny, cheap motion sensors inside phones and drones. They're noisy, and because navigation integrates their readings, small errors pile up into big ones.</p>
+<p>The standard way to see what kind of noise a sensor has is <b>Allan variance</b>. You leave the sensor still, record for a long time, and look at how its average wobbles over different time windows. Each noise type shows up as a line with its own slope. The catch is that it needs a lot of data. My question was how much, and whether we could get there faster.</p>
 </section>
 
-<section id="allan"><h2>What Allan variance does</h2>
-<p>Record the sensor sitting still for a long time. Chop the recording into clusters of length τ, average each cluster, and measure how much neighbouring averages differ. Repeat for many values of τ and plot the result on log–log axes.</p>
-<p>Each kind of noise shows up as a line with its own slope, so you can read the noise terms straight off the plot:</p>
-<table class="inputs"><tr><th>Slope on the plot</th><th>Noise</th><th>What it means</th></tr>
-<tr><td>−1</td><td>Quantization</td><td>Rounding in the analogue-to-digital converter</td></tr>
-<tr><td>−½</td><td>Angle / velocity random walk</td><td>White noise in the rate, read off at τ = 1 s</td></tr>
-<tr><td>flat minimum</td><td>Bias instability</td><td>Slow flicker of the sensor's offset</td></tr>
-<tr><td>+½</td><td>Rate random walk</td><td>The bias itself wandering</td></tr>
-<tr><td>+1</td><td>Rate ramp</td><td>A slow, steady drift</td></tr></table>
-<figure class="narrow"><img src="../assets/csir-csio/allan-deviation.jpg" alt="Log-log Allan deviation curve of a gyroscope with fitted lines for random walk, rate random walk and bias instability" loading="lazy"><figcaption>Allan deviation of a real gyroscope (MTi-700) against averaging time τ, with the fitted noise lines: N (random walk), K (rate random walk) and B (bias instability, at the flat bottom). The curve never turns upward, so the K line doesn’t actually touch it.</figcaption></figure>
-<p>The catch is data. The long-τ end of the curve, where bias instability and rate random walk show up, needs hours of recording. The project's goal was <b>online</b> noise analysis: getting these numbers quickly, from less data.</p>
+<section><h2>What I found</h2>
+<p>I started by reproducing an online estimator from the literature in MATLAB, which recovered the right noise values on simulated data. Then I ran Allan variance on recordings from four real IMUs and watched the estimates change as more samples came in. For most sensors they only settled after about <b>40,000 samples</b>.</p>
+<figure><img src="../assets/csir-csio/avar-vs-samples.jpg" alt="Allan variance of the x-axis accelerometer as samples accumulate, for four IMUs" loading="lazy"><figcaption>Allan variance of four accelerometers as samples come in. The values settle after roughly 4 × 10⁴ samples.</figcaption></figure>
+<p>Next I tried a shortcut: a new curve built from higher powers of the same differences, which reaches the noise lines at much shorter time windows. It gave a quick, decent read on the fast white noise, but it couldn't pin down the slow drift terms. Those only show up over long time windows, and a short recording simply doesn't contain them.</p>
 </section>
 
-<section id="did"><h2>What I did</h2>
-<p><b>Reproduced two online methods.</b> I implemented Ford et al.'s online estimator of Allan variance parameters in MATLAB, on simulated data with known random walk and bias instability, and its estimates converged to the true values. I then extended the model from Miao et al.'s neural-extended-Kalman-filter paper to estimate all five noise terms at once. I simplified it to a set of five linear equations, which made it less accurate than their filter.</p>
-<p><b>Measured how much data is enough.</b> I computed Allan variance on recordings from four real IMUs (MTi-700, BMX160, LSM9DS1, MPU9250), with and without overlapping clusters, and watched how each value changed as more samples came in.</p>
-<figure class="narrow"><img src="../assets/csir-csio/avar-vs-samples.jpg" alt="Allan variance value against number of samples for several accelerometers, settling after about 40,000 samples" loading="lazy"><figcaption>Allan variance of the x-axis accelerometer as samples accumulate, for four IMUs. It settles after roughly 4 × 10⁴ samples.</figcaption></figure>
-<ul>
-<li>For most sensors the value settles after about <b>4 × 10⁴ samples</b>.</li>
-<li>Larger clusters (longer τ) carry more error for the same recording, as the standard error formula predicts.</li>
-<li>With too little data the curve never turns upward, so rate random walk and rate ramp can't be measured at all.</li>
-</ul>
-<p><b>Tried a faster curve.</b> Allan variance is a second moment. I extended the link between the noise spectrum and Allan variance to higher powers (p = 4 and 6), which gives a new curve Y(τ). The noise lines touch this curve at much shorter averaging times, below 0.1 s, compared with above 100 s for Allan variance. On MTi-700 data (sampled at 400 Hz):</p>
-<table class="inputs"><tr><th>Noise term</th><th>Ground truth</th><th>Allan variance</th><th>Y(τ) method</th></tr>
-<tr><td>Angle random walk</td><td>0.01 °/s/√Hz</td><td>0.0165 °/s/√Hz</td><td>0.0188 °/s/√Hz</td></tr>
-<tr><td>Bias instability</td><td>10 °/h</td><td>11.9 °/h</td><td>≈ 1180 °/h</td></tr>
-<tr><td>Rate random walk</td><td>not specified</td><td colspan="2">not measurable from this recording (see below)</td></tr></table>
-<p>Angle random walk came out close to the Allan variance value. Bias instability was about 100 times too large.</p>
-<p>Rate random walk is left out on purpose. The fits gave numbers (3.66 and 3.86 °/s/√s), but they can't be right: a rate random walk that large would let the bias wander by hundreds of °/s within an hour, while the sensor's bias instability is only about 10 °/h. The reason is visible in the plot above. The Allan curve is still falling at the longest τ and never shows the upward +½ slope, so the K line was placed without any data to fix it. Measuring rate random walk would need a longer recording.</p>
-<p>In practice the Y(τ) method still took about 60,000 samples (2.5 minutes at 400 Hz) to give meaningful values, and at larger τ the curve broke up or went negative. It's a rough, quick estimate, not a replacement.</p>
-<p><b>Fitted the whole curve at once.</b> Finally, I fitted a sum of power laws, one per noise term, to the full curve by iterative gradient descent over 40,000 points. This avoids reading each line off the plot by hand.</p>
+<section><h2>What I took away</h2>
+<p>The bottleneck was the data, not the maths. Every shortcut traded accuracy for speed, and the noise you most need for long-term navigation is the noise a short recording can't show you. It was also where I first learned how sensor noise models feed into a filter, which I've used since in my state estimation work.</p>
 </section>
 
-<section id="took"><h2>What I took away</h2>
-<p>For this problem, the bottleneck is data, not the calculation. Every shortcut I tried traded accuracy for speed, and the slow noise terms (bias instability and rate random walk) are exactly the ones a short recording can't pin down. This internship was my introduction to sensor noise models and filtering, which I've used since in state estimation work.</p>
-</section>
-
-<section><h2>Tools and methods</h2><div class="tags"><span>MATLAB</span><span>Allan variance</span><span>Power spectral density</span><span>Kalman filtering</span><span>MEMS IMUs</span></div></section>
+<section><h2>Tools</h2><div class="tags"><span>MATLAB</span><span>Allan variance</span><span>Power spectral density</span><span>MEMS IMUs</span></div></section>
 
 </div></div></main>
 <section class="band"><div class="wrap pn"><a href="honda-adas.html"><small>Another internship</small><b>Honda R&amp;D: finding key moments in driving data</b></a><span></span></div></section>
