@@ -214,6 +214,9 @@ nav .menu{display:none}
 .xthumb svg{display:block;width:100%;height:100%}
 @media(max-width:980px){.xp article.hasv{grid-template-columns:150px minmax(0,1fr)}.xp article.hasv .xthumb{grid-column:2;max-width:360px}}
 @media(max-width:700px){.xp article.hasv{grid-template-columns:1fr}.xp article.hasv .xthumb{grid-column:1;grid-row:2}}
+.xlogo{display:flex;align-items:center;justify-content:center;width:120px;height:56px;margin-top:12px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;box-sizing:border-box}
+.xlogo img{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:700px){.xlogo{width:96px;height:46px;margin-top:8px}}
 </style>
 
 <nav id="nav"><div class="wrap"><b>Anushka Verma</b><button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button><div class="scroll" id="navlinks">
@@ -340,20 +343,20 @@ const card=x=>'<article class="card">'+thumb(x)+'<h3>'+(x.s?'<a class="tl" href=
 
 
 $('exp').innerHTML=[
- {w:'Jun – Aug 2026',s:'honda-adas',o:'Honda R&D',v:'honda',r:'Data Scientist Intern, ADAS · Japan',b:[
+ {w:'Jun – Aug 2026',s:'honda-adas',o:'Honda R&D',v:'honda',lg:'honda.svg',r:'Data Scientist Intern, ADAS · Japan',b:[
   'Multimodal ADAS scenario-mining pipeline over <span class="hl">100+ hours</span> of driving data and 31K+ annotated events, combining video and CAN signals for temporal event detection and retrieval',
   'Synchronised CAN signals with video using optical flow, cross-correlation and stop-event matching',
   'Fused 768-D VideoMAE and 128-D Transformer-CAN embeddings with cross-attention and gating in PyTorch; fusion raised mAP by <span class="hl">39.9%</span> over video alone',
   'Sharpened temporal localisation with centerness, DIoU + Smooth L1 loss, rare-event sampling and visibility-aware training']},
- {w:'May – Jul 2025',o:'Gulfstream Aerospace',v:'gulf',r:'Innovation, Engineering & Flight Intern · Stress Analysis, Methods & Simulation · Georgia, USA',b:[
+ {w:'May – Jul 2025',o:'Gulfstream Aerospace',v:'gulf',lg:'gulfstream.svg',r:'Innovation, Engineering & Flight Intern · Stress Analysis, Methods & Simulation · Georgia, USA',b:[
   'Trained in linear static analysis with MSC Nastran and Patran; worked in CATIA V5, SmarTeam and GISBI',
   'Processed strain-gauge imagery and curated fatigue datasets for G650 (F6) and G500 (F72) test articles for the Aircraft Structures Data Management platform',
   'Migrated legacy stress-engineering memos to the Aircraft Information Retrieval system']},
- {w:'Dec 2024',o:'Vikram Sarabhai Space Centre, ISRO',v:'isro',r:'R&D Intern · Computational Fluid Dynamics Division',b:[
+ {w:'Dec 2024',o:'Vikram Sarabhai Space Centre, ISRO',v:'isro',lg:'isro.svg',r:'R&D Intern · Computational Fluid Dynamics Division',b:[
   'Validated Launder–Spalding wall functions in PraVaHa, ISRO’s parallel RANS solver, with the k-ε model against ANSYS Fluent for supersonic turbulent flow',
   'Ran structured and unstructured meshes (Pointwise) and post-processed flow profiles in ParaView']},
- {w:'Jun 2023 – Jan 2024',s:'csir-csio',o:'CSIR-CSIO, Chandigarh',v:'csir',r:'R&D Intern · Inertial Sensor Analysis',p:'My first research internship, starting the summer after first year. Cheap MEMS gyroscopes and accelerometers are noisy, and Allan variance is the standard way to find out what kind of noise you’re dealing with, but it needs a lot of data. I ran it on four real IMUs and found the estimates only settle after about 40,000 samples. Then I tried a shortcut to get there faster. It gave a quick read on white noise but couldn’t catch the slow drift, which taught me that the bottleneck was the data, not the maths.'},
-].map(x=>'<article'+(x.v?' class="hasv"':'')+'><div class="when">'+x.w+'</div><div><h3>'+x.r.split(' · ')[0]+' · <span class="org">'+x.o+'</span></h3><p class="meta">'+x.r.split(' · ').slice(1).join(' · ')+'</p>'+(x.p?'<p class="story">'+x.p+'</p>':li(x.b))+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read about this project →</a>':'')+'</div>'+(x.v?(x.s?'<a class="xthumb" href="projects/'+x.s+'.html" tabindex="-1" aria-hidden="true">':'<div class="xthumb">')+SV[x.v]+(x.s?'</a>':'</div>'):'')+'</article>').join('');
+ {w:'Jun 2023 – Jan 2024',s:'csir-csio',o:'CSIR-CSIO, Chandigarh',v:'csir',lg:'csir.png',r:'R&D Intern · Inertial Sensor Analysis',p:'My first research internship, starting the summer after first year. Cheap MEMS gyroscopes and accelerometers are noisy, and Allan variance is the standard way to find out what kind of noise you’re dealing with, but it needs a lot of data. I ran it on four real IMUs and found the estimates only settle after about 40,000 samples. Then I tried a shortcut to get there faster. It gave a quick read on white noise but couldn’t catch the slow drift, which taught me that the bottleneck was the data, not the maths.'},
+].map(x=>'<article'+(x.v?' class="hasv"':'')+'><div class="when">'+x.w+(x.lg?'<span class="xlogo"><img src="assets/logos/'+x.lg+'" alt="'+x.o+' logo" loading="lazy"></span>':'')+'</div><div><h3>'+x.r.split(' · ')[0]+' · <span class="org">'+x.o+'</span></h3><p class="meta">'+x.r.split(' · ').slice(1).join(' · ')+'</p>'+(x.p?'<p class="story">'+x.p+'</p>':li(x.b))+(x.s?'<a class="more" href="projects/'+x.s+'.html">Read about this project →</a>':'')+'</div>'+(x.v?(x.s?'<a class="xthumb" href="projects/'+x.s+'.html" tabindex="-1" aria-hidden="true">':'<div class="xthumb">')+SV[x.v]+(x.s?'</a>':'</div>'):'')+'</article>').join('');
 
 $('pubs').innerHTML=[
  ['Preprint','M. Ganai, J. Dao, F. R. Holt, <b>A. Verma</b>, J. I. Alora, R. B. Zadeh, C. Barrett and M. Pavone, “Safety Handshakes: Bidirectional Assurances for Hierarchical Embodied Systems”','arXiv:2612.27056, December 2026 · <a href="https://safety-handshakes.github.io/">Project website</a>','https://arxiv.org/abs/2612.27056'],
