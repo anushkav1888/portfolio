@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Noise analysis of MEMS inertial sensors · Anushka Verma</title>
+<meta name="claude:search" content="Internship page for CSIR-CSIO Chandigarh: Allan variance analysis of MEMS gyroscope and accelerometer noise, online estimation methods, how many samples are needed, and a higher-moment variant for faster estimates.">
 <meta name="description" content="How much data you need to characterise the noise in a cheap MEMS gyroscope or accelerometer, and attempts to get there faster. My internship at CSIR-CSIO.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
@@ -41,7 +43,7 @@
 <tr><td>flat minimum</td><td>Bias instability</td><td>Slow flicker of the sensor's offset</td></tr>
 <tr><td>+½</td><td>Rate random walk</td><td>The bias itself wandering</td></tr>
 <tr><td>+1</td><td>Rate ramp</td><td>A slow, steady drift</td></tr></table>
-<figure class="narrow"><img src="../assets/csir-csio/allan-deviation.jpg" alt="Log-log Allan deviation curve of a gyroscope with fitted lines for random walk, rate random walk and bias instability" loading="lazy"><figcaption>Allan deviation of a real gyroscope (MTi-700) against averaging time τ, with the fitted noise lines: N (random walk), K (rate random walk) and B (bias instability, at the flat bottom).</figcaption></figure>
+<figure class="narrow"><img src="../assets/csir-csio/allan-deviation.jpg" alt="Log-log Allan deviation curve of a gyroscope with fitted lines for random walk, rate random walk and bias instability" loading="lazy"><figcaption>Allan deviation of a real gyroscope (MTi-700) against averaging time τ, with the fitted noise lines: N (random walk), K (rate random walk) and B (bias instability, at the flat bottom). The curve never turns upward, so the K line doesn’t actually touch it.</figcaption></figure>
 <p>The catch is data. The long-τ end of the curve, where bias instability and rate random walk show up, needs hours of recording. The project's goal was <b>online</b> noise analysis: getting these numbers quickly, from less data.</p>
 </section>
 
@@ -54,12 +56,14 @@
 <li>Larger clusters (longer τ) carry more error for the same recording, as the standard error formula predicts.</li>
 <li>With too little data the curve never turns upward, so rate random walk and rate ramp can't be measured at all.</li>
 </ul>
-<p><b>Tried a faster curve.</b> Allan variance is a second moment. I extended the link between the noise spectrum and Allan variance to higher powers (p = 4 and 6), which gives a new curve Y(τ). The noise lines touch this curve at much shorter averaging times, below 0.1 s, compared with above 100 s for Allan variance. On MTi-700 data:</p>
+<p><b>Tried a faster curve.</b> Allan variance is a second moment. I extended the link between the noise spectrum and Allan variance to higher powers (p = 4 and 6), which gives a new curve Y(τ). The noise lines touch this curve at much shorter averaging times, below 0.1 s, compared with above 100 s for Allan variance. On MTi-700 data (sampled at 400 Hz):</p>
 <table class="inputs"><tr><th>Noise term</th><th>Ground truth</th><th>Allan variance</th><th>Y(τ) method</th></tr>
-<tr><td>Angle random walk</td><td>0.01 °/s/√Hz</td><td>0.0165</td><td>0.0188</td></tr>
-<tr><td>Rate random walk</td><td>–</td><td>3.66 °/s/√s</td><td>3.86</td></tr>
-<tr><td>Bias instability</td><td>10 °/h</td><td>11.9 °/h</td><td>≈ 1180 °/h</td></tr></table>
-<p>Random walk and rate random walk came out close to the Allan variance values, but bias instability was far off. In practice it still took about 60,000 samples to get meaningful values, and at larger τ the curve broke up or went negative. It's a rough, quick estimate, not a replacement.</p>
+<tr><td>Angle random walk</td><td>0.01 °/s/√Hz</td><td>0.0165 °/s/√Hz</td><td>0.0188 °/s/√Hz</td></tr>
+<tr><td>Bias instability</td><td>10 °/h</td><td>11.9 °/h</td><td>≈ 1180 °/h</td></tr>
+<tr><td>Rate random walk</td><td>not specified</td><td colspan="2">not measurable from this recording (see below)</td></tr></table>
+<p>Angle random walk came out close to the Allan variance value. Bias instability was about 100 times too large.</p>
+<p>Rate random walk is left out on purpose. The fits gave numbers (3.66 and 3.86 °/s/√s), but they can't be right: a rate random walk that large would let the bias wander by hundreds of °/s within an hour, while the sensor's bias instability is only about 10 °/h. The reason is visible in the plot above. The Allan curve is still falling at the longest τ and never shows the upward +½ slope, so the K line was placed without any data to fix it. Measuring rate random walk would need a longer recording.</p>
+<p>In practice the Y(τ) method still took about 60,000 samples (2.5 minutes at 400 Hz) to give meaningful values, and at larger τ the curve broke up or went negative. It's a rough, quick estimate, not a replacement.</p>
 <p><b>Fitted the whole curve at once.</b> Finally, I fitted a sum of power laws, one per noise term, to the full curve by iterative gradient descent over 40,000 points. This avoids reading each line off the plot by hand.</p>
 </section>
 
